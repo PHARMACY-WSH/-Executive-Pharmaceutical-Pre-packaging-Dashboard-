@@ -1281,6 +1281,28 @@
                 qaChartInstance.update();
             }
 
+            if (topDrugsChartInstance) {
+                topDrugsChartInstance.data.labels = data.top10Drugs.map((d, idx) => `#${idx + 1} ${d.name}`);
+                topDrugsChartInstance.data.datasets[0].data = data.top10Drugs.map(d => d.tablets);
+                topDrugsChartInstance.update();
+            }
+
+            if (inspectorChartInstance) {
+                const topInspectors = data.inspectors.slice(0, 8);
+                inspectorChartInstance.data.labels = topInspectors.map(i => i.name);
+                inspectorChartInstance.data.datasets[0].data = topInspectors.map(i => i.count);
+                inspectorChartInstance.update();
+            }
+
+            if (packagerChartInstance) {
+                const topPackagers = data.packagers.slice(0, 8);
+                packagerChartInstance.data.labels = topPackagers.map(p => p.name);
+                packagerChartInstance.data.datasets[0].data = topPackagers.map(p => p.count);
+                packagerChartInstance.update();
+            }
+
+            renderRankingList('inspector-ranking-list', data.inspectors, 'emerald');
+            renderRankingList('packager-ranking-list', data.packagers, 'cyan');
             renderYearlySummaryTable(fyFilter);
         }
 
