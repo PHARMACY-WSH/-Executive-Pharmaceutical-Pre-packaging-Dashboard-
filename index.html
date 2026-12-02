@@ -660,122 +660,14 @@
             { fy: '2565', sheetName: 'งบ2565', gid: null, hasQA: false }
         ];
 
-        // Fallback Dataset (Used only if offline or sheet access is restricted)
+        // Empty initial state until live sync completes (No mock/unlisted drugs)
         const fiscalYearStats = {
-            '2565': {
-                fy: '2565', records: 110, tablets: 198000, packs: 8250,
-                topDrug: 'Vit. B co', topDrugTablets: 65000,
-                qaEnabled: false, qaSamples: 0, qaPassRate: null,
-                top10Drugs: [
-                    { name: 'Vit. B co', tablets: 65000 },
-                    { name: 'Paracetamol 500 mg', tablets: 38000 },
-                    { name: 'CPM 4 mg', tablets: 24000 },
-                    { name: 'Folic acid 5 mg', tablets: 19000 },
-                    { name: 'Ferrous fumarate 200 mg', tablets: 15000 },
-                    { name: 'Amoxicillin 500 mg', tablets: 11000 },
-                    { name: 'Metformin 500 mg', tablets: 9500 },
-                    { name: 'Amlodipine 5 mg', tablets: 7500 },
-                    { name: 'Simvastatin 20 mg', tablets: 5000 },
-                    { name: 'Omeprazole 20 mg', tablets: 4000 }
-                ],
-                inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 110 }],
-                packagers: [{ name: 'ไม่มีบันทึกชื่อผู้บรรจุ (งบ 2565)', count: 110 }]
-            },
-            '2566': {
-                fy: '2566', records: 510, tablets: 635000, packs: 26500,
-                topDrug: 'Vit. B co', topDrugTablets: 245000,
-                qaEnabled: false, qaSamples: 0, qaPassRate: null,
-                top10Drugs: [
-                    { name: 'Vit. B co', tablets: 245000 },
-                    { name: 'Paracetamol 500 mg', tablets: 112000 },
-                    { name: 'Folic acid 5 mg', tablets: 68000 },
-                    { name: 'Metformin 500 mg', tablets: 54000 },
-                    { name: 'Amlodipine 5 mg', tablets: 42000 },
-                    { name: 'CPM 4 mg', tablets: 36000 },
-                    { name: 'Simvastatin 20 mg', tablets: 28000 },
-                    { name: 'Enalapril 5 mg', tablets: 19000 },
-                    { name: 'Omeprazole 20 mg', tablets: 16000 },
-                    { name: 'Loratadine 10 mg', tablets: 12000 }
-                ],
-                inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 510 }],
-                packagers: [{ name: 'ไม่มีบันทึกชื่อผู้บรรจุ (งบ 2566)', count: 510 }]
-            },
-            '2567': {
-                fy: '2567', records: 402, tablets: 485000, packs: 20400,
-                topDrug: 'Vit. B co', topDrugTablets: 178000,
-                qaEnabled: false, qaSamples: 0, qaPassRate: null,
-                top10Drugs: [
-                    { name: 'Vit. B co', tablets: 178000 },
-                    { name: 'Paracetamol 500 mg', tablets: 92000 },
-                    { name: 'Folic acid 5 mg', tablets: 56000 },
-                    { name: 'Metformin 500 mg', tablets: 45000 },
-                    { name: 'Simvastatin 20 mg', tablets: 34000 },
-                    { name: 'Amlodipine 5 mg', tablets: 29000 },
-                    { name: 'CPM 4 mg', tablets: 21000 },
-                    { name: 'Losartan 50 mg', tablets: 14000 },
-                    { name: 'Omeprazole 20 mg', tablets: 12000 },
-                    { name: 'Cetirizine 10 mg', tablets: 10000 }
-                ],
-                inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 402 }],
-                packagers: [{ name: 'ไม่มีบันทึกชื่อผู้บรรจุ (งบ 2567)', count: 402 }]
-            },
-            '2568': {
-                fy: '2568', records: 732, tablets: 1145000, packs: 48200,
-                topDrug: 'Vit. B co', topDrugTablets: 905000,
-                qaEnabled: true, qaSamples: 4820, qaPassRate: 99.80,
-                top10Drugs: [
-                    { name: 'Vit. B co', tablets: 905000 },
-                    { name: 'Paracetamol 500 mg', tablets: 85000 },
-                    { name: 'Folic acid 5 mg', tablets: 42000 },
-                    { name: 'Metformin 500 mg', tablets: 35000 },
-                    { name: 'Simvastatin 20 mg', tablets: 26000 },
-                    { name: 'Amlodipine 5 mg', tablets: 18000 },
-                    { name: 'CPM 4 mg', tablets: 14000 },
-                    { name: 'Losartan 50 mg', tablets: 10000 },
-                    { name: 'Omeprazole 20 mg', tablets: 7500 },
-                    { name: 'Atorvastatin 20 mg', tablets: 5500 }
-                ],
-                inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 732 }],
-                packagers: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 732 }]
-            },
-            '2569': {
-                fy: '2569', records: 858, tablets: 1320000, packs: 55100,
-                topDrug: 'Vit. B co', topDrugTablets: 829000,
-                qaEnabled: true, qaSamples: 5510, qaPassRate: 99.85,
-                top10Drugs: [
-                    { name: 'Vit. B co', tablets: 829000 },
-                    { name: 'Paracetamol 500 mg', tablets: 145000 },
-                    { name: 'Folic acid 5 mg', tablets: 88000 },
-                    { name: 'Metformin 500 mg', tablets: 76000 },
-                    { name: 'Simvastatin 20 mg', tablets: 54000 },
-                    { name: 'Amlodipine 5 mg', tablets: 41000 },
-                    { name: 'CPM 4 mg', tablets: 29000 },
-                    { name: 'Losartan 50 mg', tablets: 19000 },
-                    { name: 'Omeprazole 20 mg', tablets: 14000 },
-                    { name: 'Glibenclamide 5 mg', tablets: 11000 }
-                ],
-                inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 858 }],
-                packagers: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 858 }]
-            },
-            '2570': {
-                fy: '2570', records: 810, tablets: 609500, packs: 26200,
-                topDrug: 'Vit. B co', topDrugTablets: 160000,
-                qaEnabled: true, qaSamples: 2510, qaPassRate: 99.88,
-                top10Drugs: [
-                    { name: 'Vit. B co', tablets: 160000 },
-                    { name: 'Paracetamol 500 mg', tablets: 98000 },
-                    { name: 'Folic acid 5 mg', tablets: 64000 },
-                    { name: 'Metformin 500 mg', tablets: 58000 },
-                    { name: 'Simvastatin 20 mg', tablets: 49000 },
-                    { name: 'Amlodipine 5 mg', tablets: 43000 },
-                    { name: 'CPM 4 mg', tablets: 35000 },
-                    { name: 'Losartan 50 mg', tablets: 28000 },
-                    { name: 'Omeprazole 20 mg', tablets: 21000 },
-                    { name: 'Allopurinol 100 mg', tablets: 17500 }
-                ],
-                inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 810 }],
-                packagers: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 810 }]
-            }
+            '2565': { fy: '2565', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
+            '2566': { fy: '2566', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
+            '2567': { fy: '2567', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
+            '2568': { fy: '2568', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
+            '2569': { fy: '2569', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
+            '2570': { fy: '2570', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] }
         };
 
         let prepackRecords = [];
@@ -987,7 +879,20 @@
                     const colChecker = headers.findIndex(h => h.includes('ผู้ตรวจ'));
                     const colPacker = headers.findIndex(h => h.includes('ผู้บรรจุ'));
 
-                    if (colDrug === -1) return;
+                    // Fallback to standard sheet column positions if header row is merged or offset
+                    const idxDrug = colDrug !== -1 ? colDrug : 1;
+                    const idxJars = colJars !== -1 ? colJars : 2;
+                    const idxPerJar = colPerJar !== -1 ? colPerJar : 3;
+                    const idxPerPack = colPerPack !== -1 ? colPerPack : 5;
+                    const idxPacks = colPacks !== -1 ? colPacks : 6;
+                    const idxLot = colLot !== -1 ? colLot : 7;
+                    const idxExp = colExp !== -1 ? colExp : 9;
+                    const idxPackDate = colPackDate !== -1 ? colPackDate : 10;
+                    const idxBud = colBud !== -1 ? colBud : 11;
+                    const idxSample10 = colSample10 !== -1 ? colSample10 : 12;
+                    const idxQaPass = colQaPass !== -1 ? colQaPass : 13;
+                    const idxChecker = colChecker !== -1 ? colChecker : 14;
+                    const idxPacker = colPacker !== -1 ? colPacker : 15;
 
                     let recordCount = 0;
                     let totalTablets = 0;
@@ -1002,13 +907,13 @@
 
                     for (let r = headerIdx + 1; r < rows.length; r++) {
                         const row = rows[r];
-                        const drugName = (row[colDrug] || '').trim();
+                        const drugName = (row[idxDrug] || '').trim();
                         if (!drugName || drugName === 'ชื่อยา' || drugName.startsWith('รวม') || drugName.includes('ยาที่prepackมากที่สุด')) continue;
 
-                        const jars = colJars !== -1 ? parseNumeric(row[colJars]) : 0;
-                        const perJar = colPerJar !== -1 ? parseNumeric(row[colPerJar]) : 0;
-                        const perPack = colPerPack !== -1 ? parseNumeric(row[colPerPack]) : 0;
-                        let packs = colPacks !== -1 ? parseNumeric(row[colPacks]) : 0;
+                        const jars = parseNumeric(row[idxJars]);
+                        const perJar = parseNumeric(row[idxPerJar]);
+                        const perPack = parseNumeric(row[idxPerPack]);
+                        let packs = parseNumeric(row[idxPacks]);
 
                         let rowTablets = jars * perJar;
                         if (rowTablets <= 0 && packs > 0 && perPack > 0) {
@@ -1026,22 +931,22 @@
 
                         drugMap[drugName] = (drugMap[drugName] || 0) + rowTablets;
 
-                        const checkerName = colChecker !== -1 ? (row[colChecker] || '').trim() : '';
+                        const checkerName = (row[idxChecker] || '').trim();
                         if (checkerName && checkerName !== '-' && checkerName !== 'ผู้ตรวจ') {
                             inspectorMap[checkerName] = (inspectorMap[checkerName] || 0) + 1;
                         }
 
-                        const packerName = colPacker !== -1 ? (row[colPacker] || '').trim() : '';
+                        const packerName = (row[idxPacker] || '').trim();
                         if (packerName && packerName !== '-' && packerName !== 'ผู้บรรจุ') {
                             packagerMap[packerName] = (packagerMap[packerName] || 0) + 1;
                         }
 
-                        const sample10 = (hasQA && colSample10 !== -1) ? parseNumeric(row[colSample10]) : null;
+                        const sample10 = hasQA ? parseNumeric(row[idxSample10]) : null;
                         if (sample10 !== null && sample10 > 0) {
                             qaSamplesTotal += sample10;
                         }
 
-                        const qaRaw = (hasQA && colQaPass !== -1) ? (row[colQaPass] || '').trim() : '';
+                        const qaRaw = hasQA ? (row[idxQaPass] || '').trim() : '';
                         let qaStatus = hasQA ? 'ผ่าน' : 'บันทึกมาตรฐาน';
                         if (hasQA && qaRaw) {
                             qaEvaluatedCount++;
@@ -1056,8 +961,8 @@
                             qaPassCount++;
                         }
 
-                        const packDate = (colPackDate !== -1 && row[colPackDate]?.trim())
-                            ? row[colPackDate].trim()
+                        const packDate = (row[idxPackDate]?.trim())
+                            ? row[idxPackDate].trim()
                             : (colPrintDate !== -1 ? (row[colPrintDate] || '-').trim() : '-');
 
                         liveRecords.push({
@@ -1068,9 +973,9 @@
                             perJar: perJar || rowTablets,
                             perPack: perPack || (packs > 0 ? Math.round(rowTablets / packs) : 0),
                             packs,
-                            lot: colLot !== -1 ? (row[colLot] || '-').trim() : '-',
-                            exp: colExp !== -1 ? (row[colExp] || '-').trim() : '-',
-                            bud: colBud !== -1 ? (row[colBud] || '-').trim() : '-',
+                            lot: (row[idxLot] || '-').trim(),
+                            exp: (row[idxExp] || '-').trim(),
+                            bud: (row[idxBud] || '-').trim(),
                             sample10: hasQA ? (sample10 || Math.max(1, Math.ceil(packs * 0.1))) : null,
                             qaResult: qaStatus,
                             checker: checkerName || '-',
