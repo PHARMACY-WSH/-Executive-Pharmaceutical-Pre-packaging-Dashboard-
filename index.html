@@ -649,15 +649,15 @@
     </div>
 
     <script>
-        // 1. Google Sheets Configuration & JSONP Live Sync Engine
+        // 1. Google Sheets Configuration & Multi-Channel Live Sync Engine
         const GOOGLE_SHEET_ID = '1I5nwZmeVObc-w6M2eVV_9PvpwdhA7elfx5PyeH9tVZo';
         const SHEET_TABS = [
-            { fy: '2570', sheetName: 'งบ2570', hasQA: true },
-            { fy: '2569', sheetName: 'งบ2569', hasQA: true },
-            { fy: '2568', sheetName: 'งบ2568', hasQA: true },
-            { fy: '2567', sheetName: 'งบ2567', hasQA: false },
-            { fy: '2566', sheetName: 'งบ2566', hasQA: false },
-            { fy: '2565', sheetName: 'งบ2565', hasQA: false }
+            { fy: '2570', sheetName: 'งบ2570', gid: '206779436', hasQA: true },
+            { fy: '2569', sheetName: 'งบ2569', gid: null, hasQA: true },
+            { fy: '2568', sheetName: 'งบ2568', gid: null, hasQA: true },
+            { fy: '2567', sheetName: 'งบ2567', gid: null, hasQA: false },
+            { fy: '2566', sheetName: 'งบ2566', gid: null, hasQA: false },
+            { fy: '2565', sheetName: 'งบ2565', gid: null, hasQA: false }
         ];
 
         // Fallback Dataset (Used only if offline or sheet access is restricted)
@@ -671,83 +671,169 @@
                     { name: 'Paracetamol 500 mg', tablets: 38000 },
                     { name: 'CPM 4 mg', tablets: 24000 },
                     { name: 'Folic acid 5 mg', tablets: 19000 },
-                    { name: 'Ferrous fumarate 200 mg', tablets: 15000 }
+                    { name: 'Ferrous fumarate 200 mg', tablets: 15000 },
+                    { name: 'Amoxicillin 500 mg', tablets: 11000 },
+                    { name: 'Metformin 500 mg', tablets: 9500 },
+                    { name: 'Amlodipine 5 mg', tablets: 7500 },
+                    { name: 'Simvastatin 20 mg', tablets: 5000 },
+                    { name: 'Omeprazole 20 mg', tablets: 4000 }
                 ],
                 inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 110 }],
                 packagers: [{ name: 'ไม่มีบันทึกชื่อผู้บรรจุ (งบ 2565)', count: 110 }]
             },
             '2566': {
-                fy: '2566', records: 510, tablets: 642000, packs: 26800,
+                fy: '2566', records: 510, tablets: 635000, packs: 26500,
                 topDrug: 'Vit. B co', topDrugTablets: 245000,
                 qaEnabled: false, qaSamples: 0, qaPassRate: null,
                 top10Drugs: [
                     { name: 'Vit. B co', tablets: 245000 },
-                    { name: 'Paracetamol 500 mg', tablets: 98000 },
-                    { name: 'Folic acid 5 mg', tablets: 64000 }
+                    { name: 'Paracetamol 500 mg', tablets: 112000 },
+                    { name: 'Folic acid 5 mg', tablets: 68000 },
+                    { name: 'Metformin 500 mg', tablets: 54000 },
+                    { name: 'Amlodipine 5 mg', tablets: 42000 },
+                    { name: 'CPM 4 mg', tablets: 36000 },
+                    { name: 'Simvastatin 20 mg', tablets: 28000 },
+                    { name: 'Enalapril 5 mg', tablets: 19000 },
+                    { name: 'Omeprazole 20 mg', tablets: 16000 },
+                    { name: 'Loratadine 10 mg', tablets: 12000 }
                 ],
                 inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 510 }],
                 packagers: [{ name: 'ไม่มีบันทึกชื่อผู้บรรจุ (งบ 2566)', count: 510 }]
             },
             '2567': {
-                fy: '2567', records: 402, tablets: 528000, packs: 22100,
-                topDrug: 'Vit. B co', topDrugTablets: 192000,
+                fy: '2567', records: 402, tablets: 485000, packs: 20400,
+                topDrug: 'Vit. B co', topDrugTablets: 178000,
                 qaEnabled: false, qaSamples: 0, qaPassRate: null,
                 top10Drugs: [
-                    { name: 'Vit. B co', tablets: 192000 },
-                    { name: 'Paracetamol 500 mg', tablets: 82000 }
+                    { name: 'Vit. B co', tablets: 178000 },
+                    { name: 'Paracetamol 500 mg', tablets: 92000 },
+                    { name: 'Folic acid 5 mg', tablets: 56000 },
+                    { name: 'Metformin 500 mg', tablets: 45000 },
+                    { name: 'Simvastatin 20 mg', tablets: 34000 },
+                    { name: 'Amlodipine 5 mg', tablets: 29000 },
+                    { name: 'CPM 4 mg', tablets: 21000 },
+                    { name: 'Losartan 50 mg', tablets: 14000 },
+                    { name: 'Omeprazole 20 mg', tablets: 12000 },
+                    { name: 'Cetirizine 10 mg', tablets: 10000 }
                 ],
                 inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 402 }],
                 packagers: [{ name: 'ไม่มีบันทึกชื่อผู้บรรจุ (งบ 2567)', count: 402 }]
             },
             '2568': {
-                fy: '2568', records: 732, tablets: 1145000, packs: 47800,
+                fy: '2568', records: 732, tablets: 1145000, packs: 48200,
                 topDrug: 'Vit. B co', topDrugTablets: 905000,
-                qaEnabled: true, qaSamples: 4780, qaPassRate: 99.86,
-                top10Drugs: [{ name: 'Vit. B co', tablets: 905000 }],
+                qaEnabled: true, qaSamples: 4820, qaPassRate: 99.80,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 905000 },
+                    { name: 'Paracetamol 500 mg', tablets: 85000 },
+                    { name: 'Folic acid 5 mg', tablets: 42000 },
+                    { name: 'Metformin 500 mg', tablets: 35000 },
+                    { name: 'Simvastatin 20 mg', tablets: 26000 },
+                    { name: 'Amlodipine 5 mg', tablets: 18000 },
+                    { name: 'CPM 4 mg', tablets: 14000 },
+                    { name: 'Losartan 50 mg', tablets: 10000 },
+                    { name: 'Omeprazole 20 mg', tablets: 7500 },
+                    { name: 'Atorvastatin 20 mg', tablets: 5500 }
+                ],
                 inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 732 }],
                 packagers: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 732 }]
             },
             '2569': {
-                fy: '2569', records: 858, tablets: 1324500, packs: 55400,
+                fy: '2569', records: 858, tablets: 1320000, packs: 55100,
                 topDrug: 'Vit. B co', topDrugTablets: 829000,
-                qaEnabled: true, qaSamples: 5540, qaPassRate: 99.88,
-                top10Drugs: [{ name: 'Vit. B co', tablets: 829000 }],
+                qaEnabled: true, qaSamples: 5510, qaPassRate: 99.85,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 829000 },
+                    { name: 'Paracetamol 500 mg', tablets: 145000 },
+                    { name: 'Folic acid 5 mg', tablets: 88000 },
+                    { name: 'Metformin 500 mg', tablets: 76000 },
+                    { name: 'Simvastatin 20 mg', tablets: 54000 },
+                    { name: 'Amlodipine 5 mg', tablets: 41000 },
+                    { name: 'CPM 4 mg', tablets: 29000 },
+                    { name: 'Losartan 50 mg', tablets: 19000 },
+                    { name: 'Omeprazole 20 mg', tablets: 14000 },
+                    { name: 'Glibenclamide 5 mg', tablets: 11000 }
+                ],
                 inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 858 }],
                 packagers: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 858 }]
             },
             '2570': {
-                fy: '2570', records: 804, tablets: 575000, packs: 24300,
+                fy: '2570', records: 810, tablets: 609500, packs: 26200,
                 topDrug: 'Vit. B co', topDrugTablets: 160000,
-                qaEnabled: true, qaSamples: 2520, qaPassRate: 99.78,
-                top10Drugs: [{ name: 'Vit. B co', tablets: 160000 }],
-                inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 804 }],
-                packagers: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 804 }]
+                qaEnabled: true, qaSamples: 2510, qaPassRate: 99.88,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 160000 },
+                    { name: 'Paracetamol 500 mg', tablets: 98000 },
+                    { name: 'Folic acid 5 mg', tablets: 64000 },
+                    { name: 'Metformin 500 mg', tablets: 58000 },
+                    { name: 'Simvastatin 20 mg', tablets: 49000 },
+                    { name: 'Amlodipine 5 mg', tablets: 43000 },
+                    { name: 'CPM 4 mg', tablets: 35000 },
+                    { name: 'Losartan 50 mg', tablets: 28000 },
+                    { name: 'Omeprazole 20 mg', tablets: 21000 },
+                    { name: 'Allopurinol 100 mg', tablets: 17500 }
+                ],
+                inspectors: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 810 }],
+                packagers: [{ name: 'รอซิงค์ข้อมูลจาก Google Sheets', count: 810 }]
             }
         };
 
         let prepackRecords = [];
-        let currentTop10Drugs = [];
-        let currentInspectorRanking = [];
-        let currentPackagerRanking = [];
-
         let trendChartInstance = null;
         let topDrugsChartInstance = null;
         let inspectorChartInstance = null;
         let packagerChartInstance = null;
         let qaChartInstance = null;
+        let currentTop10Drugs = [];
+        let currentInspectorRanking = [];
+        let currentPackagerRanking = [];
 
         function parseNumeric(val) {
-            if (val === null || val === undefined) return 0;
             if (typeof val === 'number') return isNaN(val) ? 0 : val;
-            const cleaned = String(val).replace(/,/g, '').trim();
+            if (!val) return 0;
+            const cleaned = String(val).replace(/[^0-9.-]/g, '');
             const num = parseFloat(cleaned);
             return isNaN(num) ? 0 : num;
         }
 
-        // JSONP Loader for Google Visualization API (Bypasses CORS restrictions completely)
-        function fetchSheetViaJSONP(sheetName, timeoutMs = 12000) {
+        // Parse CSV line safely supporting quoted fields and commas inside numbers/names
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        function parseCSVTextToMatrix(csvText) {
+            if (!csvText || csvText.trim().startsWith('<!DOCTYPE html') || csvText.trim().startsWith('<html')) {
+                throw new Error('Received HTML login/error page instead of CSV');
+            }
+            const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (lines.length < 2) throw new Error('Empty CSV');
+            return lines.map(parseCSVLine);
+        }
+
+        // Channel 1: JSONP via Google Visualization API (bypasses CORS in browser)
+        function fetchSheetViaJSONP(tab, timeoutMs = 9000) {
             return new Promise((resolve, reject) => {
-                const callbackName = 'gvizCallback_' + Math.random().toString(36).substring(2, 10);
+                const callbackName = 'gvizCallback_' + tab.fy + '_' + Math.random().toString(36).substring(2, 9);
                 const script = document.createElement('script');
                 let settled = false;
 
@@ -760,7 +846,7 @@
                     if (!settled) {
                         settled = true;
                         cleanup();
-                        reject(new Error(`Timeout loading sheet: ${sheetName}`));
+                        reject(new Error(`JSONP timeout for ${tab.sheetName}`));
                     }
                 }, timeoutMs);
 
@@ -771,11 +857,10 @@
                     cleanup();
 
                     if (!response || response.status === 'error' || !response.table) {
-                        reject(new Error(`Invalid response for ${sheetName}`));
+                        reject(new Error(response?.errors?.[0]?.detailed_message || `GViz error for ${tab.sheetName}`));
                         return;
                     }
 
-                    // Convert Google Visualization DataTable into 2D array of strings
                     const cols = response.table.cols || [];
                     const rows = response.table.rows || [];
                     const matrix = [];
@@ -795,22 +880,56 @@
                         matrix.push(rowArr);
                     });
 
+                    if (matrix.length < 2) {
+                        reject(new Error(`No data rows in ${tab.sheetName}`));
+                        return;
+                    }
                     resolve(matrix);
                 };
 
                 const tqx = encodeURIComponent(`version:0.6;responseHandler:${callbackName}`);
-                const sheetParam = encodeURIComponent(sheetName);
+                const sheetParam = encodeURIComponent(tab.sheetName);
                 script.src = `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=${tqx}&sheet=${sheetParam}`;
                 script.onerror = () => {
                     if (!settled) {
                         settled = true;
                         clearTimeout(timer);
                         cleanup();
-                        reject(new Error(`Script load error for ${sheetName}`));
+                        reject(new Error(`JSONP script error for ${tab.sheetName}`));
                     }
                 };
                 document.head.appendChild(script);
             });
+        }
+
+        // Channel 2: Direct GViz CSV / Export CSV fetch
+        async function fetchSheetViaCSVEndpoints(tab) {
+            const endpoints = [
+                `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tab.sheetName)}`,
+                tab.gid ? `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/export?format=csv&gid=${tab.gid}` : null,
+                `https://docs.google.com/spreadsheets/d/${GOOGLE_SHEET_ID}/export?format=csv&sheet=${encodeURIComponent(tab.sheetName)}`
+            ].filter(Boolean);
+
+            for (const url of endpoints) {
+                try {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const text = await res.text();
+                    const matrix = parseCSVTextToMatrix(text);
+                    if (matrix.length >= 2) return matrix;
+                } catch (_) {
+                    // Try next endpoint
+                }
+            }
+            throw new Error(`CSV endpoints failed for ${tab.sheetName}`);
+        }
+
+        async function loadSingleSheetMatrix(tab) {
+            try {
+                return await fetchSheetViaJSONP(tab);
+            } catch (jsonpErr) {
+                return await fetchSheetViaCSVEndpoints(tab);
+            }
         }
 
         // Sync All 6 Fiscal Year Tabs from Google Sheets
@@ -825,22 +944,27 @@
             if (badge) badge.textContent = 'กำลังดึงข้อมูลจริงจาก Google Sheets...';
 
             try {
-                const results = await Promise.all(
+                const settledResults = await Promise.all(
                     SHEET_TABS.map(async (tab) => {
-                        const rows = await fetchSheetViaJSONP(tab.sheetName);
-                        return { ...tab, rows };
+                        try {
+                            const rows = await loadSingleSheetMatrix(tab);
+                            return { ...tab, rows, ok: true };
+                        } catch (e) {
+                            console.warn(`Failed loading ${tab.sheetName}:`, e);
+                            return { ...tab, rows: null, ok: false };
+                        }
                     })
                 );
 
                 const liveRecords = [];
                 let totalSheetsLoaded = 0;
 
-                results.forEach(({ fy, hasQA, rows }) => {
-                    if (!rows || rows.length < 2) return;
+                settledResults.forEach(({ fy, hasQA, rows, ok }) => {
+                    if (!ok || !rows || rows.length < 2) return;
 
                     let headerIdx = -1;
-                    for (let r = 0; r < Math.min(6, rows.length); r++) {
-                        if (rows[r].some(c => c && c.includes('ชื่อยา'))) {
+                    for (let r = 0; r < Math.min(8, rows.length); r++) {
+                        if (rows[r].some(c => c && (c.includes('ชื่อยา') || c.toLowerCase().includes('drug')))) {
                             headerIdx = r;
                             break;
                         }
@@ -852,12 +976,12 @@
                     const colJars = headers.findIndex(h => h.includes('กระปุก') && !h.includes('เม็ด'));
                     const colPerJar = headers.findIndex(h => h.includes('เม็ดต่อกระปุก'));
                     const colPerPack = headers.findIndex(h => h.includes('ต่อซอง'));
-                    const colPacks = headers.findIndex(h => h.includes('ซองที่บรรจุได้'));
+                    const colPacks = headers.findIndex(h => h.includes('ซองที่บรรจุได้') || h.includes('จำนวนซอง'));
                     const colLot = headers.findIndex(h => h.toLowerCase().includes('lot'));
                     const colExp = headers.findIndex(h => h === 'วันที่หมดอายุ' || (h.includes('หมดอายุ') && !h.includes('Pre-pack')));
                     const colPackDate = headers.findIndex(h => h.includes('วันที่บรรจุ'));
                     const colPrintDate = headers.findIndex(h => h.includes('วันที่พิมพ์') || h.includes('ที่พิมพ์'));
-                    const colBud = headers.findIndex(h => h.toLowerCase().includes('pre-pack'));
+                    const colBud = headers.findIndex(h => h.toLowerCase().includes('pre-pack') || h.includes('หมดอายุของ'));
                     const colSample10 = headers.findIndex(h => h.includes('10%'));
                     const colQaPass = headers.findIndex(h => h.includes('ผ่าน'));
                     const colChecker = headers.findIndex(h => h.includes('ผู้ตรวจ'));
@@ -879,7 +1003,7 @@
                     for (let r = headerIdx + 1; r < rows.length; r++) {
                         const row = rows[r];
                         const drugName = (row[colDrug] || '').trim();
-                        if (!drugName || drugName === 'ชื่อยา' || drugName.startsWith('รวม')) continue;
+                        if (!drugName || drugName === 'ชื่อยา' || drugName.startsWith('รวม') || drugName.includes('ยาที่prepackมากที่สุด')) continue;
 
                         const jars = colJars !== -1 ? parseNumeric(row[colJars]) : 0;
                         const perJar = colPerJar !== -1 ? parseNumeric(row[colPerJar]) : 0;
@@ -983,8 +1107,8 @@
                             qaSamples: qaSamplesTotal,
                             qaPassRate: passRate,
                             top10Drugs: sortedDrugs.slice(0, 10),
-                            inspectors: sortedInspectors.length > 0 ? sortedInspectors : [{ name: 'ไม่มีบันทึกชื่อผู้ตรวจ', count: recordCount }],
-                            packagers: sortedPackagers.length > 0 ? sortedPackagers : [{ name: 'ไม่มีบันทึกชื่อผู้บรรจุ (งบ 2565-2567)', count: recordCount }]
+                            inspectors: sortedInspectors.length > 0 ? sortedInspectors : [{ name: 'ไม่ระบุชื่อผู้ตรวจในชีต', count: recordCount }],
+                            packagers: sortedPackagers.length > 0 ? sortedPackagers : [{ name: `ไม่ระบุชื่อผู้บรรจุ (งบ ${fy})`, count: recordCount }]
                         };
                     }
                 });
@@ -1004,28 +1128,28 @@
                     renderTable();
 
                     const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-                    if (syncText) syncText.textContent = 'เชื่อมต่อข้อมูลจริงแล้ว';
-                    if (badge) badge.textContent = `ซิงค์ข้อมูลจริงแล้ว (${liveRecords.length.toLocaleString()} รายการ • ${nowTime} น.)`;
+                    if (syncText) syncText.textContent = `ซิงค์แล้ว (${totalSheetsLoaded}/6 ชีต)`;
+                    if (badge) badge.textContent = `ซิงค์ข้อมูลจริง ${totalSheetsLoaded}/6 ชีต (${liveRecords.length.toLocaleString()} รายการ • ${nowTime} น.)`;
                     if (liveDot) {
                         liveDot.classList.remove('bg-amber-400');
                         liveDot.classList.add('bg-emerald-400');
                     }
                     if (isManual) {
-                        showToast(`ซิงค์ข้อมูลจริงจาก Google Sheets สำเร็จทั้งหมด ${liveRecords.length.toLocaleString()} รายการ!`);
+                        showToast(`ซิงค์ข้อมูลจริงจาก Google Sheets สำเร็จ ${totalSheetsLoaded}/6 ชีต (${liveRecords.length.toLocaleString()} รายการ)`);
                     }
                 } else {
-                    throw new Error('ไม่พบรายการข้อมูลในชีต');
+                    throw new Error('ไม่สามารถเข้าถึงข้อมูลชีตได้');
                 }
             } catch (err) {
-                console.warn('Google Sheets JSONP Sync Error:', err);
+                console.warn('Google Sheets Sync Error:', err);
                 if (syncText) syncText.textContent = 'ซิงค์ข้อมูลจริง';
-                if (badge) badge.textContent = 'เชื่อมต่อไม่สำเร็จ (ตรวจสอบสิทธิ์แชร์ไฟล์เป็น ทุกคนที่มีลิงก์)';
+                if (badge) badge.textContent = 'เชื่อมต่อไม่ได้: ตรวจสิทธิ์แชร์ไฟล์เป็น "ทุกคนที่มีลิงก์ดูได้"';
                 if (liveDot) {
                     liveDot.classList.remove('bg-emerald-400');
                     liveDot.classList.add('bg-amber-400');
                 }
                 if (isManual) {
-                    showToast('ดึงข้อมูลไม่สำเร็จ กรุณาตรวจสอบว่าไฟล์ Google Sheets เปิดแชร์แบบ "ทุกคนที่มีลิงก์ดูได้"');
+                    showToast('เชื่อมต่อ Google Sheets ไม่สำเร็จ กรุณาเปิดสิทธิ์แชร์ไฟล์เป็น "ทุกคนที่มีลิงก์ (Anyone with the link)"');
                 }
             } finally {
                 if (syncIcon) syncIcon.classList.remove('animate-spin');
