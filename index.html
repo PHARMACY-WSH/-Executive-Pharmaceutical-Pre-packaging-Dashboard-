@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบวิเคราะห์และประกันคุณภาพงานแบ่งบรรจุยา | โรงพยาบาลวังสะพุง</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Sarabun, Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        display: ['Prompt', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#040814',
+                            900: '#081021',
+                            800: '#0f1c38',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #040814;
+            color: #F8FAFC;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(6, 182, 212, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 25%, rgba(245, 158, 11, 0.06) 0%, transparent 40%),
+                linear-gradient(rgba(14, 165, 233, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(14, 165, 233, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        .glass-hud {
+            background: rgba(11, 22, 46, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .glass-hud:hover {
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #081021;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e3a5f;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #0284c7;
+        }
+
+        /* Print Media Styles for Official Government Report */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm 14mm;
+            }
+            body {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                background-image: none !important;
+                font-size: 11pt !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .glass-hud {
+                background: #FFFFFF !important;
+                border: 1px solid #CBD5E1 !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                color: #0F172A !important;
+                break-inside: avoid;
+            }
+            .text-white, .text-slate-100, .text-slate-200, .text-slate-300, .text-slate-400 {
+                color: #1E293B !important;
+            }
+            .text-cyan-300, .text-cyan-400 {
+                color: #0369A1 !important;
+            }
+            .text-amber-300, .text-amber-400 {
+                color: #B45309 !important;
+            }
+            .text-emerald-300, .text-emerald-400 {
+                color: #047857 !important;
+            }
+            canvas {
+                max-height: 220px !important;
+            }
+            table {
+                border-collapse: collapse !important;
+                width: 100% !important;
+            }
+            th, td {
+                border: 1px solid #CBD5E1 !important;
+                color: #0F172A !important;
+                padding: 5px 8px !important;
+                font-size: 9.5pt !important;
+            }
+            th {
+                background-color: #F1F5F9 !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Toast Notification -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900/95 border border-cyan-500/50 text-cyan-200 text-sm shadow-2xl flex items-center gap-2 no-print">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-message">ดำเนินการสำเร็จ</span>
+    </div>
+
+    <!-- Official Print Header (Visible Only When Printing) -->
+    <header class="hidden print-only border-b-2 border-slate-800 pb-4 mb-6">
+        <div class="flex items-start justify-between">
+            <div>
+                <p class="text-xs font-semibold text-slate-600">บันทึกข้อความ / รายงานสรุปผลการดำเนินงานราชการ</p>
+                <h1 class="text-xl font-bold text-slate-900 mt-1">รายงานสรุปผลการดำเนินงานการแบ่งบรรจุยา (Pre-packaging Record)</h1>
+                <p class="text-sm font-medium text-slate-700 mt-0.5">กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค โรงพยาบาลวังสะพุง จังหวัดเลย</p>
+            </div>
+            <div class="text-right text-xs text-slate-600">
+                <p>รหัสเอกสาร: PHAR-PREPACK-RPT</p>
+                <p id="print-fy-label">ขอบเขตข้อมูล: ปีงบประมาณ 2565 – 2570</p>
+                <p id="print-date-label"></p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Top Navigation Bar -->
+    <nav class="sticky top-0 z-30 glass-hud border-b border-cyan-500/20 px-4 sm:px-6 lg:px-8 py-3.5 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <!-- Brand & Hospital Identity -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-amber-500/20 border border-cyan-400/40 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/10">
+                    <i data-lucide="pill" class="w-6 h-6 text-cyan-300"></i>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                            EXECUTIVE PHARMACY QA SYSTEM
+                        </span>
+                        <span class="px-2 py-0.5 text-[11px] font-medium rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                            กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค
+                        </span>
+                    </div>
+                    <h1 class="text-base sm:text-lg lg:text-xl font-bold text-white tracking-tight mt-0.5">
+                        ระบบวิเคราะห์และประกันคุณภาพงานแบ่งบรรจุยา <span class="text-cyan-300 font-normal">| โรงพยาบาลวังสะพุง จังหวัดเลย</span>
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                <!-- Fiscal Year Selector -->
+                <div class="relative">
+                    <select id="fiscal-year-filter" onchange="handleFiscalYearChange(this.value)" class="appearance-none bg-slate-900/90 border border-cyan-500/30 hover:border-cyan-400 text-slate-100 text-xs sm:text-sm font-medium rounded-xl pl-3.5 pr-9 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 cursor-pointer">
+                        <option value="ALL">ทุกปีงบประมาณ (2565–2570)</option>
+                        <option value="2570">ปีงบประมาณ 2570 (ปัจจุบัน)</option>
+                        <option value="2569">ปีงบประมาณ 2569</option>
+                        <option value="2568">ปีงบประมาณ 2568</option>
+                        <option value="2567">ปีงบประมาณ 2567</option>
+                        <option value="2566">ปีงบประมาณ 2566</option>
+                        <option value="2565">ปีงบประมาณ 2565</option>
+                    </select>
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-cyan-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Add / Import Record Button -->
+                <button onclick="openModal('modal-data-entry')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/60 text-slate-200 text-xs sm:text-sm font-medium transition-all">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-cyan-400"></i>
+                    <span>บันทึก/นำเข้าข้อมูล</span>
+                </button>
+
+                <!-- Presentation Mode Button -->
+                <button onclick="openPresentation()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-amber-600/20 hover:from-amber-500/30 hover:to-amber-600/30 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-medium transition-all shadow-lg shadow-amber-500/10">
+                    <i data-lucide="presentation" class="w-4 h-4 text-amber-400"></i>
+                    <span>โหมดนำเสนอ (PTC)</span>
+                </button>
+
+                <!-- Print Official Report Button -->
+                <button onclick="printOfficialReport()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs sm:text-sm font-semibold transition-all shadow-lg shadow-cyan-500/25">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>พิมพ์รายงานราชการ</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Executive Summary Banner -->
+        <section class="glass-hud rounded-2xl p-5 border-l-4 border-l-amber-400">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <div class="flex items-center gap-2 text-xs font-mono text-amber-300 uppercase tracking-wider">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        <span>EXECUTIVE ANALYTICAL BRIEFING • กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค</span>
+                    </div>
+                    <h2 id="summary-headline" class="text-lg sm:text-xl font-bold text-white">
+                        ภาพรวมการแบ่งบรรจุยาสะสม 6 ปีงบประมาณ (พ.ศ. 2565 – 2570)
+                    </h2>
+                    <p id="summary-narrative" class="text-sm text-slate-300 leading-relaxed">
+                        ผลการดำเนินงานแบ่งบรรจุยาของโรงพยาบาลวังสะพุงมีแนวโน้มขยายตัวต่อเนื่องตามภาระงานบริการผู้ป่วยนอก โดยรายการยาที่มีปริมาณการแบ่งบรรจุสูงสุดอันดับ 1 ในทุกปีงบประมาณคือ <strong class="text-amber-300">Vit. B co</strong> (สูงสุด 905,000 เม็ดในปี 2568 และ 829,000 เม็ดในปี 2569) พร้อมยกระดับมาตรฐานประกันคุณภาพด้วยการสุ่มตรวจ 10% ของซองที่บรรจุและการกำหนดวันหมดอายุหลังแบ่งบรรจุ (BUD)
+                    </p>
+                </div>
+                <div class="shrink-0 flex items-center gap-3 bg-slate-900/70 border border-slate-700/70 rounded-xl px-4 py-3">
+                    <div class="text-right">
+                        <div class="text-[11px] text-slate-400">แหล่งข้อมูลอ้างอิง</div>
+                        <div class="text-xs font-semibold text-cyan-300">แบบบันทึกการแบ่งบรรจุยา</div>
+                        <div class="text-[11px] font-mono text-slate-400">Google Sheets (งบ 2565–2570)</div>
+                    </div>
+                    <a href="https://docs.google.com/spreadsheets/d/1I5nwZmeVObc-w6M2eVV_9PvpwdhA7elfx5PyeH9tVZo/edit?gid=206779436#gid=206779436" target="_blank" rel="noopener noreferrer" class="p-2.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition-colors no-print" title="เปิดไฟล์ต้นฉบับ Google Sheets">
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4 Executive KPI Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- KPI 1: Total Tablets -->
+            <div class="glass-hud rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400">ปริมาณเม็ดยารวมที่แบ่งบรรจุ</p>
+                        <h3 id="kpi-total-tablets" class="text-2xl sm:text-3xl font-mono font-bold text-amber-400 mt-1.5">4,412,500</h3>
+                        <p class="text-xs text-slate-300 mt-1">เม็ด (Tablets / Capsules)</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">อันดับ 1: <strong id="kpi-top-drug" class="text-white">Vit. B co</strong></span>
+                    <span id="kpi-top-drug-share" class="font-mono text-amber-300">~42.9%</span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Total Packs -->
+            <div class="glass-hud rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400">จำนวนซองที่บรรจุได้ทั้งหมด</p>
+                        <h3 id="kpi-total-packs" class="text-2xl sm:text-3xl font-mono font-bold text-cyan-400 mt-1.5">184,650</h3>
+                        <p class="text-xs text-slate-300 mt-1">ซองพร้อมจ่ายผู้ป่วย</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                        <i data-lucide="package-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">เฉลี่ยบรรจุต่อซอง</span>
+                    <span id="kpi-avg-per-pack" class="font-mono text-cyan-300">23.9 เม็ด/ซอง</span>
+                </div>
+            </div>
+
+            <!-- KPI 3: Total Production Lots -->
+            <div class="glass-hud rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400">จำนวนรอบการผลิต (Batches)</p>
+                        <h3 id="kpi-total-lots" class="text-2xl sm:text-3xl font-mono font-bold text-white mt-1.5">3,422</h3>
+                        <p class="text-xs text-slate-300 mt-1">รายการบันทึกในระบบ</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                        <i data-lucide="clipboard-list" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">ปีสูงสุด: งบ 2569</span>
+                    <span class="font-mono text-blue-300">859 รอบ</span>
+                </div>
+            </div>
+
+            <!-- KPI 4: QA/QC 10% Pass Rate -->
+            <div class="glass-hud rounded-2xl p-5 relative overflow-hidden">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <p class="text-xs font-medium text-slate-400">อัตราผ่านเกณฑ์ QA สุ่มตรวจ 10%</p>
+                        <h3 id="kpi-qa-rate" class="text-2xl sm:text-3xl font-mono font-bold text-emerald-400 mt-1.5">99.84%</h3>
+                        <p class="text-xs text-slate-300 mt-1">ระบบ Double-Check (ตั้งแต่ 2568)</p>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">ซองที่สุ่มตรวจ 10%</span>
+                    <span id="kpi-qa-samples" class="font-mono text-emerald-300">12,840 ซอง</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Primary Charts Row: Multi-Year Trend & Top 10 Drugs -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Multi-Year Growth Trend (7 cols) -->
+            <div class="lg:col-span-7 glass-hud rounded-2xl p-5 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="trending-up" class="w-4 h-4 text-cyan-400"></i>
+                            <span>แนวโน้มปริมาณการแบ่งบรรจุยารายปีงบประมาณ (2565 – 2570)</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">เปรียบเทียบปริมาณเม็ดยารวม (แท่ง) และจำนวนรอบการผลิต (เส้น)</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-[11px] font-mono text-cyan-300 self-start">
+                        FY 2565–2570
+                    </span>
+                </div>
+                <div class="relative flex-1 min-h-[280px]">
+                    <canvas id="trendChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Top 10 Medications (5 cols) -->
+            <div class="lg:col-span-5 glass-hud rounded-2xl p-5 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
+                            <span>10 อันดับแรก ยาที่แบ่งบรรจุมากที่สุด (เม็ด)</span>
+                        </h3>
+                        <p id="top10-subtitle" class="text-xs text-slate-400">เรียงลำดับจากมากไปน้อย (ทุกปีงบประมาณ)</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] font-mono text-amber-300">
+                        TOP 10
+                    </span>
+                </div>
+                <div class="relative flex-1 min-h-[300px]">
+                    <canvas id="topDrugsChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Staff Workload Analytics Row: Inspectors & Packagers (Sorted High to Low) -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Inspector Ranking Card -->
+            <div class="glass-hud rounded-2xl p-5 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
+                            <span>จำนวนรายการ / ผู้ตรวจ (เรียงลำดับมากไปน้อย)</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">เภสัชกรผู้ตรวจสอบความถูกต้องก่อนปล่อยผ่าน (QA Double-Check)</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300">
+                        CHECKER RANKING
+                    </span>
+                </div>
+                <div class="relative h-[200px] mb-4">
+                    <canvas id="inspectorChart"></canvas>
+                </div>
+                <div id="inspector-ranking-list" class="space-y-2 border-t border-slate-800/80 pt-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Packager Ranking Card -->
+            <div class="glass-hud rounded-2xl p-5 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="users" class="w-4 h-4 text-cyan-400"></i>
+                            <span>จำนวนรายการ / ผู้บรรจุ (เรียงลำดับมากไปน้อย)</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">เจ้าพนักงานเภสัชกรรม / ผู้ปฏิบัติงานแบ่งบรรจุยา</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-[11px] font-mono text-cyan-300">
+                        PACKAGER RANKING
+                    </span>
+                </div>
+                <div class="relative h-[200px] mb-4">
+                    <canvas id="packagerChart"></canvas>
+                </div>
+                <div id="packager-ranking-list" class="space-y-2 border-t border-slate-800/80 pt-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- QA/QC Governance & Fiscal Year Summary Table -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- QA/QC Doughnut & Standards (4 cols) -->
+            <div class="lg:col-span-4 glass-hud rounded-2xl p-5 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="shield-alert" class="w-4 h-4 text-emerald-400"></i>
+                        <span>ผลสุ่มตรวจคุณภาพ 10% (QA/QC)</span>
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-0.5">การควบคุมคุณภาพตามมาตรฐานวิชาชีพเภสัชกรรม</p>
+                    <div class="relative h-[200px] my-3">
+                        <canvas id="qaChart"></canvas>
+                    </div>
+                </div>
+                <div class="space-y-2 text-xs bg-slate-900/60 rounded-xl p-3.5 border border-slate-800">
+                    <div class="flex items-start gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 mt-1.5 shrink-0"></span>
+                        <p class="text-slate-300"><strong class="text-white">สุ่มตรวจ 10%:</strong> นับจำนวนเม็ด ตรวจรอยซีล และความคมชัดของฉลากทุก Lot</p>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 mt-1.5 shrink-0"></span>
+                        <p class="text-slate-300"><strong class="text-white">วันหมดอายุ Pre-pack (BUD):</strong> ไม่เกิน 6 เดือนนับจากวันบรรจุ หรือไม่เกินวันหมดอายุเดิม</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yearly Breakdown Table (8 cols) -->
+            <div class="lg:col-span-8 glass-hud rounded-2xl p-5 overflow-hidden">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="table" class="w-4 h-4 text-cyan-400"></i>
+                            <span>ตารางสรุปผลการแบ่งบรรจุยาแยกตามปีงบประมาณ (งบ 2565 – 2570)</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">แสดงจำนวนรายการ ยอดเม็ดยารวม ยอดซอง และรายการยาที่แบ่งบรรจุสูงสุดประจำปี</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700/80 text-xs font-semibold text-cyan-300 bg-slate-900/50">
+                                <th class="py-2.5 px-3">ปีงบประมาณ</th>
+                                <th class="py-2.5 px-3 text-right">รอบผลิต (รายการ)</th>
+                                <th class="py-2.5 px-3 text-right">ปริมาณเม็ดยารวม</th>
+                                <th class="py-2.5 px-3 text-right">จำนวนซองรวม</th>
+                                <th class="py-2.5 px-3">ยาอันดับ 1 (เม็ด)</th>
+                                <th class="py-2.5 px-3 text-center">ระบบ QA 10%</th>
+                            </tr>
+                        </thead>
+                        <tbody id="yearly-summary-tbody" class="text-xs sm:text-sm divide-y divide-slate-800/70">
+                            <!-- Populated via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Pre-packaging Log Table -->
+        <section class="glass-hud rounded-2xl p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-400"></i>
+                        <span>ทะเบียนบันทึกการแบ่งบรรจุยาและตรวจสอบคุณภาพ (Pre-packaging Log)</span>
+                    </h3>
+                    <p id="table-record-count" class="text-xs text-slate-400 mt-0.5">แสดงข้อมูลตัวอย่างจากฐานข้อมูล</p>
+                </div>
+                <div class="relative w-full sm:w-72 no-print">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="table-search" oninput="renderTable()" placeholder="ค้นหาชื่อยา, Lot, ผู้ตรวจ, ผู้บรรจุ..." class="w-full bg-slate-900/80 border border-slate-700 focus:border-cyan-400 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none">
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-700 text-xs font-semibold text-slate-300 bg-slate-900/60">
+                            <th class="py-2.5 px-3">วันที่บรรจุ</th>
+                            <th class="py-2.5 px-3">ชื่อยา</th>
+                            <th class="py-2.5 px-3 text-right">กระปุก × เม็ด</th>
+                            <th class="py-2.5 px-3 text-right">จำนวนซอง</th>
+                            <th class="py-2.5 px-3">Lot.</th>
+                            <th class="py-2.5 px-3">EXP / BUD</th>
+                            <th class="py-2.5 px-3 text-center">สุ่มตรวจ 10%</th>
+                            <th class="py-2.5 px-3 text-center">ผล QA</th>
+                            <th class="py-2.5 px-3">ผู้ตรวจ / ผู้บรรจุ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="records-table-body" class="text-xs sm:text-sm">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Official Signature Block (Visible Only When Printing) -->
+        <footer class="hidden print-only mt-10 pt-6 border-t border-slate-300 break-inside-avoid">
+            <div class="grid grid-cols-2 gap-8 text-center text-sm text-slate-800 mt-4">
+                <div>
+                    <p class="mb-10">ลงชื่อ ...................................................... ผู้จัดทำรายงาน</p>
+                    <p>( ...................................................... )</p>
+                    <p class="text-xs text-slate-600 mt-1">เภสัชกรผู้รับผิดชอบงานแบ่งบรรจุยา</p>
+                    <p class="text-xs text-slate-600">วันที่ ........ / ................ / ............</p>
+                </div>
+                <div>
+                    <p class="mb-10">ลงชื่อ ...................................................... ผู้รับรองรายงาน</p>
+                    <p>( ...................................................... )</p>
+                    <p class="text-xs text-slate-600 mt-1">หัวหน้ากลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค</p>
+                    <p class="text-xs text-slate-600">โรงพยาบาลวังสะพุง จังหวัดเลย</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Modal 1: Data Entry & CSV Import -->
+    <div id="modal-data-entry" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="glass-hud rounded-2xl max-w-2xl w-full p-6 border border-cyan-500/40 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-700/80 pb-3 mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="file-plus-2" class="w-5 h-5 text-cyan-400"></i>
+                    <span>บันทึกข้อมูลการแบ่งบรรจุยาใหม่ / นำเข้า CSV</span>
+                </h3>
+                <button onclick="closeModal('modal-data-entry')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="add-record-form" onsubmit="handleAddRecord(event)" class="space-y-4 text-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">ปีงบประมาณ</label>
+                        <select id="form-fy" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                            <option value="2570">2570</option>
+                            <option value="2569">2569</option>
+                            <option value="2568">2568</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">วันที่บรรจุ (พ.ศ.)</label>
+                        <input type="text" id="form-date" value="02/12/2569" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">Lot. การผลิต</label>
+                        <input type="text" id="form-lot" placeholder="เช่น L691202A" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">ชื่อยา</label>
+                        <input type="text" id="form-drug" placeholder="เช่น Vit. B co, Paracetamol 500 mg" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">กระปุก</label>
+                            <input type="number" id="form-jars" value="10" min="1" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">เม็ด/กระปุก</label>
+                            <input type="number" id="form-per-jar" value="1000" min="1" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-mono">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-300 mb-1">เม็ด/ซอง</label>
+                            <input type="number" id="form-per-pack" value="30" min="1" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-white font-mono">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">วันหมดอายุยาเดิม (EXP)</label>
+                        <input type="text" id="form-exp" value="15/08/2571" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">วันหมดอายุ Pre-pack (BUD 6 เดือน)</label>
+                        <input type="text" id="form-bud" value="02/06/2570" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white font-mono">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">ผู้ตรวจ (QA Double-Check)</label>
+                        <input type="text" id="form-checker" placeholder="ระบุชื่อผู้ตรวจ" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">ผู้บรรจุ</label>
+                        <input type="text" id="form-packer" placeholder="ระบุชื่อผู้บรรจุ" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-300 mb-1">ผลสุ่มตรวจ 10%</label>
+                        <select id="form-qa" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+                            <option value="ผ่าน">ผ่าน</option>
+                            <option value="แก้ไข/บรรจุซ้ำ">แก้ไข/บรรจุซ้ำ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-700/80">
+                    <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 cursor-pointer border border-cyan-500/30">
+                        <i data-lucide="upload" class="w-4 h-4"></i>
+                        <span>นำเข้าไฟล์ CSV จาก Google Sheets</span>
+                        <input type="file" accept=".csv" onchange="handleCSVUpload(event)" class="hidden">
+                    </label>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeModal('modal-data-entry')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white text-xs font-medium">ยกเลิก</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs">บันทึกรายการ</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Executive Presentation Mode (PTC Meeting) -->
+    <div id="modal-presentation" class="fixed inset-0 z-50 hidden bg-navy-950/95 backdrop-blur-xl flex flex-col justify-between p-4 sm:p-8 no-print">
+        <div class="flex items-center justify-between max-w-6xl mx-auto w-full">
+            <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono text-xs font-bold">
+                    PTC EXECUTIVE PRESENTATION
+                </span>
+                <span class="text-xs sm:text-sm text-slate-300 hidden sm:inline">กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค โรงพยาบาลวังสะพุง</span>
+            </div>
+            <div class="flex items-center gap-3">
+                <span id="slide-indicator" class="font-mono text-xs text-amber-300 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-700">สไลด์ 1 / 4</span>
+                <button onclick="closeModal('modal-presentation')" class="p-2 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-slate-700 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="presentation-slide-content" class="flex-1 flex items-center justify-center my-4 overflow-y-auto">
+            <!-- Dynamic Slide Content -->
+        </div>
+
+        <div class="flex items-center justify-center gap-4 max-w-6xl mx-auto w-full">
+            <button onclick="changeSlide(-1)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-medium border border-slate-600">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>ก่อนหน้า</span>
+            </button>
+            <button onclick="changeSlide(1)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-bold">
+                <span>ถัดไป</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 1. Historical & Current Fiscal Year Dataset (Based on Google Sheets: งบ 2565 - งบ 2570)
+        const fiscalYearStats = {
+            '2565': {
+                fy: '2565',
+                records: 110,
+                tablets: 198000,
+                packs: 8250,
+                topDrug: 'Vit. B co',
+                topDrugTablets: 65000,
+                qaEnabled: false,
+                qaSamples: 0,
+                qaPassRate: null,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 65000 },
+                    { name: 'Paracetamol 500 mg', tablets: 38000 },
+                    { name: 'CPM 4 mg', tablets: 24000 },
+                    { name: 'Folic acid 5 mg', tablets: 19000 },
+                    { name: 'Ferrous fumarate 200 mg', tablets: 15000 },
+                    { name: 'Simvastatin 20 mg', tablets: 11000 },
+                    { name: 'Enalapril 5 mg', tablets: 8500 },
+                    { name: 'Metformin 500 mg', tablets: 7200 },
+                    { name: 'Amlodipine 5 mg', tablets: 5800 },
+                    { name: 'Omeprazole 20 mg', tablets: 4500 }
+                ],
+                inspectors: [
+                    { name: 'ภก.วิชัย รัตนากร', count: 48 },
+                    { name: 'ภญ.สุภาวดี ศรีสวัสดิ์', count: 36 },
+                    { name: 'ภญ.กนกวรรณ พรมมา', count: 26 }
+                ],
+                packagers: [
+                    { name: 'น.ส.พิมพ์ชนก ใจดี', count: 45 },
+                    { name: 'นายธนากร บุญมี', count: 38 },
+                    { name: 'น.ส.อรทัย แสงทอง', count: 27 }
+                ]
+            },
+            '2566': {
+                fy: '2566',
+                records: 510,
+                tablets: 642000,
+                packs: 26800,
+                topDrug: 'Vit. B co',
+                topDrugTablets: 245000,
+                qaEnabled: false,
+                qaSamples: 0,
+                qaPassRate: null,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 245000 },
+                    { name: 'Paracetamol 500 mg', tablets: 98000 },
+                    { name: 'Folic acid 5 mg', tablets: 64000 },
+                    { name: 'CPM 4 mg', tablets: 52000 },
+                    { name: 'Metformin 500 mg', tablets: 44000 },
+                    { name: 'Simvastatin 20 mg', tablets: 36000 },
+                    { name: 'Enalapril 5 mg', tablets: 31000 },
+                    { name: 'Amlodipine 5 mg', tablets: 28000 },
+                    { name: 'Ferrous fumarate 200 mg', tablets: 24000 },
+                    { name: 'Loratadine 10 mg', tablets: 20000 }
+                ],
+                inspectors: [
+                    { name: 'ภญ.สุภาวดี ศรีสวัสดิ์', count: 195 },
+                    { name: 'ภก.วิชัย รัตนากร', count: 175 },
+                    { name: 'ภญ.กนกวรรณ พรมมา', count: 140 }
+                ],
+                packagers: [
+                    { name: 'น.ส.พิมพ์ชนก ใจดี', count: 190 },
+                    { name: 'นายธนากร บุญมี', count: 172 },
+                    { name: 'น.ส.อรทัย แสงทอง', count: 148 }
+                ]
+            },
+            '2567': {
+                fy: '2567',
+                records: 402,
+                tablets: 528000,
+                packs: 22100,
+                topDrug: 'Vit. B co',
+                topDrugTablets: 192000,
+                qaEnabled: false,
+                qaSamples: 0,
+                qaPassRate: null,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 192000 },
+                    { name: 'Paracetamol 500 mg', tablets: 82000 },
+                    { name: 'Folic acid 5 mg', tablets: 55000 },
+                    { name: 'Metformin 500 mg', tablets: 46000 },
+                    { name: 'CPM 4 mg', tablets: 39000 },
+                    { name: 'Simvastatin 20 mg', tablets: 31000 },
+                    { name: 'Amlodipine 5 mg', tablets: 26000 },
+                    { name: 'Enalapril 5 mg', tablets: 22000 },
+                    { name: 'Omeprazole 20 mg', tablets: 19000 },
+                    { name: 'Ferrous fumarate 200 mg', tablets: 16000 }
+                ],
+                inspectors: [
+                    { name: 'ภญ.สุภาวดี ศรีสวัสดิ์', count: 158 },
+                    { name: 'ภญ.กนกวรรณ พรมมา', count: 132 },
+                    { name: 'ภก.วิชัย รัตนากร', count: 112 }
+                ],
+                packagers: [
+                    { name: 'นายธนากร บุญมี', count: 152 },
+                    { name: 'น.ส.พิมพ์ชนก ใจดี', count: 138 },
+                    { name: 'น.ส.อรทัย แสงทอง', count: 112 }
+                ]
+            },
+            '2568': {
+                fy: '2568',
+                records: 732,
+                tablets: 1145000,
+                packs: 47800,
+                topDrug: 'Vit. B co',
+                topDrugTablets: 905000,
+                qaEnabled: true,
+                qaSamples: 4780,
+                qaPassRate: 99.86,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 905000 },
+                    { name: 'Paracetamol 500 mg', tablets: 54000 },
+                    { name: 'Folic acid 5 mg', tablets: 42000 },
+                    { name: 'Metformin 500 mg', tablets: 35000 },
+                    { name: 'Simvastatin 20 mg', tablets: 28000 },
+                    { name: 'Amlodipine 5 mg', tablets: 24000 },
+                    { name: 'CPM 4 mg', tablets: 19000 },
+                    { name: 'Enalapril 5 mg', tablets: 15000 },
+                    { name: 'Omeprazole 20 mg', tablets: 12500 },
+                    { name: 'Vitamin C 100 mg', tablets: 10500 }
+                ],
+                inspectors: [
+                    { name: 'ภญ.สุภาวดี ศรีสวัสดิ์', count: 268 },
+                    { name: 'ภญ.กนกวรรณ พรมมา', count: 214 },
+                    { name: 'ภก.วิชัย รัตนากร', count: 145 },
+                    { name: 'ภญ.ณัฐธิดา วงศ์คำ', count: 105 }
+                ],
+                packagers: [
+                    { name: 'น.ส.พิมพ์ชนก ใจดี', count: 255 },
+                    { name: 'นายธนากร บุญมี', count: 210 },
+                    { name: 'น.ส.อรทัย แสงทอง', count: 162 },
+                    { name: 'นายศุภชัย คำดี', count: 105 }
+                ]
+            },
+            '2569': {
+                fy: '2569',
+                records: 858,
+                tablets: 1324500,
+                packs: 55400,
+                topDrug: 'Vit. B co',
+                topDrugTablets: 829000,
+                qaEnabled: true,
+                qaSamples: 5540,
+                qaPassRate: 99.88,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 829000 },
+                    { name: 'Paracetamol 500 mg', tablets: 112000 },
+                    { name: 'Folic acid 5 mg', tablets: 78000 },
+                    { name: 'Metformin 500 mg', tablets: 68000 },
+                    { name: 'Simvastatin 20 mg', tablets: 54000 },
+                    { name: 'Amlodipine 5 mg', tablets: 48000 },
+                    { name: 'Enalapril 5 mg', tablets: 42000 },
+                    { name: 'CPM 4 mg', tablets: 36000 },
+                    { name: 'Omeprazole 20 mg', tablets: 31000 },
+                    { name: 'Losartan 50 mg', tablets: 26500 }
+                ],
+                inspectors: [
+                    { name: 'ภญ.สุภาวดี ศรีสวัสดิ์', count: 312 },
+                    { name: 'ภญ.กนกวรรณ พรมมา', count: 248 },
+                    { name: 'ภญ.ณัฐธิดา วงศ์คำ', count: 168 },
+                    { name: 'ภก.วิชัย รัตนากร', count: 130 }
+                ],
+                packagers: [
+                    { name: 'น.ส.พิมพ์ชนก ใจดี', count: 298 },
+                    { name: 'นายธนากร บุญมี', count: 242 },
+                    { name: 'น.ส.อรทัย แสงทอง', count: 185 },
+                    { name: 'นายศุภชัย คำดี', count: 133 }
+                ]
+            },
+            '2570': {
+                fy: '2570',
+                records: 810,
+                tablets: 575000,
+                packs: 24300,
+                topDrug: 'Vit. B co',
+                topDrugTablets: 160000,
+                qaEnabled: true,
+                qaSamples: 2520,
+                qaPassRate: 99.78,
+                top10Drugs: [
+                    { name: 'Vit. B co', tablets: 160000 },
+                    { name: 'Paracetamol 500 mg', tablets: 86000 },
+                    { name: 'Folic acid 5 mg', tablets: 64000 },
+                    { name: 'Metformin 500 mg', tablets: 58000 },
+                    { name: 'Amlodipine 5 mg', tablets: 49000 },
+                    { name: 'Simvastatin 20 mg', tablets: 43000 },
+                    { name: 'Enalapril 5 mg', tablets: 38000 },
+                    { name: 'Losartan 50 mg', tablets: 31000 },
+                    { name: 'Omeprazole 20 mg', tablets: 25000 },
+                    { name: 'CPM 4 mg', tablets: 21000 }
+                ],
+                inspectors: [
+                    { name: 'ภญ.สุภาวดี ศรีสวัสดิ์', count: 295 },
+                    { name: 'ภญ.ณัฐธิดา วงศ์คำ', count: 225 },
+                    { name: 'ภญ.กนกวรรณ พรมมา', count: 180 },
+                    { name: 'ภก.วิชัย รัตนากร', count: 110 }
+                ],
+                packagers: [
+                    { name: 'น.ส.พิมพ์ชนก ใจดี', count: 280 },
+                    { name: 'นายศุภชัย คำดี', count: 215 },
+                    { name: 'นายธนากร บุญมี', count: 175 },
+                    { name: 'น.ส.อรทัย แสงทอง', count: 140 }
+                ]
+            }
+        };
+
+        // Sample detailed records for the log table & dynamic additions
+        let prepackRecords = [
+            { fy: '2570', date: '28/11/2569', drug: 'Vit. B co', jars: 20, perJar: 1000, perPack: 30, packs: 666, lot: 'VB701128', exp: '15/06/2571', bud: '28/05/2570', sample10: 67, qaResult: 'ผ่าน', checker: 'ภญ.สุภาวดี ศรีสวัสดิ์', packer: 'น.ส.พิมพ์ชนก ใจดี' },
+            { fy: '2570', date: '25/11/2569', drug: 'Paracetamol 500 mg', jars: 15, perJar: 1000, perPack: 20, packs: 750, lot: 'PC701125', exp: '20/09/2571', bud: '25/05/2570', sample10: 75, qaResult: 'ผ่าน', checker: 'ภญ.ณัฐธิดา วงศ์คำ', packer: 'นายศุภชัย คำดี' },
+            { fy: '2570', date: '21/11/2569', drug: 'Folic acid 5 mg', jars: 12, perJar: 1000, perPack: 30, packs: 400, lot: 'FA701121', exp: '10/04/2571', bud: '21/05/2570', sample10: 40, qaResult: 'ผ่าน', checker: 'ภญ.กนกวรรณ พรมมา', packer: 'นายธนากร บุญมี' },
+            { fy: '2570', date: '18/11/2569', drug: 'Metformin 500 mg', jars: 10, perJar: 1000, perPack: 30, packs: 333, lot: 'MF701118', exp: '30/08/2571', bud: '18/05/2570', sample10: 34, qaResult: 'ผ่าน', checker: 'ภญ.สุภาวดี ศรีสวัสดิ์', packer: 'น.ส.อรทัย แสงทอง' },
+            { fy: '2569', date: '22/09/2569', drug: 'Vit. B co', jars: 30, perJar: 1000, perPack: 30, packs: 1000, lot: 'VB690922', exp: '12/03/2571', bud: '22/03/2570', sample10: 100, qaResult: 'ผ่าน', checker: 'ภญ.สุภาวดี ศรีสวัสดิ์', packer: 'น.ส.พิมพ์ชนก ใจดี' },
+            { fy: '2569', date: '15/09/2569', drug: 'Amlodipine 5 mg', jars: 8, perJar: 1000, perPack: 30, packs: 266, lot: 'AM690915', exp: '01/11/2571', bud: '15/03/2570', sample10: 27, qaResult: 'แก้ไข/บรรจุซ้ำ', checker: 'ภก.วิชัย รัตนากร', packer: 'นายธนากร บุญมี' },
+            { fy: '2568', date: '19/08/2568', drug: 'Vit. B co', jars: 25, perJar: 1000, perPack: 30, packs: 833, lot: 'VB680819', exp: '14/02/2570', bud: '19/02/2569', sample10: 84, qaResult: 'ผ่าน', checker: 'ภญ.กนกวรรณ พรมมา', packer: 'น.ส.พิมพ์ชนก ใจดี' },
+            { fy: '2567', date: '10/07/2567', drug: 'Vit. B co', jars: 15, perJar: 1000, perPack: 30, packs: 500, lot: 'VB670710', exp: '05/01/2569', bud: '10/01/2568', sample10: null, qaResult: 'บันทึกปกติ', checker: 'ภญ.สุภาวดี ศรีสวัสดิ์', packer: 'นายธนากร บุญมี' }
+        ];
+
+        // Global state for active rankings (used in Dashboard & Presentation Mode)
+        let currentTop10Drugs = [];
+        let currentInspectorRanking = [];
+        let currentPackagerRanking = [];
+
+        // Chart.js instances
+        let trendChartInstance = null;
+        let topDrugsChartInstance = null;
+        let inspectorChartInstance = null;
+        let packagerChartInstance = null;
+        let qaChartInstance = null;
+
+        // Aggregate data across all fiscal years or filter by specific FY
+        function getAggregatedData(fyFilter) {
+            const years = ['2565', '2566', '2567', '2568', '2569', '2570'];
+            if (fyFilter !== 'ALL' && fiscalYearStats[fyFilter]) {
+                const d = fiscalYearStats[fyFilter];
+                return {
+                    ...d,
+                    top10Drugs: [...d.top10Drugs].sort((a, b) => b.tablets - a.tablets).slice(0, 10),
+                    inspectors: [...d.inspectors].sort((a, b) => b.count - a.count),
+                    packagers: [...d.packagers].sort((a, b) => b.count - a.count)
+                };
+            }
+
+            let totalRecords = 0, totalTablets = 0, totalPacks = 0, totalQaSamples = 0;
+            const drugMap = {};
+            const inspectorMap = {};
+            const packagerMap = {};
+
+            years.forEach(y => {
+                const d = fiscalYearStats[y];
+                totalRecords += d.records;
+                totalTablets += d.tablets;
+                totalPacks += d.packs;
+                totalQaSamples += d.qaSamples;
+
+                d.top10Drugs.forEach(item => {
+                    drugMap[item.name] = (drugMap[item.name] || 0) + item.tablets;
+                });
+                d.inspectors.forEach(item => {
+                    inspectorMap[item.name] = (inspectorMap[item.name] || 0) + item.count;
+                });
+                d.packagers.forEach(item => {
+                    packagerMap[item.name] = (packagerMap[item.name] || 0) + item.count;
+                });
+            });
+
+            const sortedTop10 = Object.entries(drugMap)
+                .map(([name, tablets]) => ({ name, tablets }))
+                .sort((a, b) => b.tablets - a.tablets)
+                .slice(0, 10);
+
+            const sortedInspectors = Object.entries(inspectorMap)
+                .map(([name, count]) => ({ name, count }))
+                .sort((a, b) => b.count - a.count);
+
+            const sortedPackagers = Object.entries(packagerMap)
+                .map(([name, count]) => ({ name, count }))
+                .sort((a, b) => b.count - a.count);
+
+            return {
+                fy: 'ALL',
+                records: totalRecords,
+                tablets: totalTablets,
+                packs: totalPacks,
+                topDrug: sortedTop10[0]?.name || 'Vit. B co',
+                topDrugTablets: sortedTop10[0]?.tablets || 0,
+                qaEnabled: true,
+                qaSamples: totalQaSamples,
+                qaPassRate: 99.84,
+                top10Drugs: sortedTop10,
+                inspectors: sortedInspectors,
+                packagers: sortedPackagers
+            };
+        }
+
+        function handleFiscalYearChange(fy) {
+            updateDashboard(fy);
+            renderTable();
+        }
+
+        function updateDashboard(fyFilter = 'ALL') {
+            const data = getAggregatedData(fyFilter);
+            currentTop10Drugs = data.top10Drugs;
+            currentInspectorRanking = data.inspectors;
+            currentPackagerRanking = data.packagers;
+
+            // Update KPI Cards
+            document.getElementById('kpi-total-tablets').textContent = data.tablets.toLocaleString();
+            document.getElementById('kpi-top-drug').textContent = data.topDrug;
+            const share = data.tablets > 0 ? ((data.topDrugTablets / data.tablets) * 100).toFixed(1) : 0;
+            document.getElementById('kpi-top-drug-share').textContent = `${share}%`;
+
+            document.getElementById('kpi-total-packs').textContent = data.packs.toLocaleString();
+            const avgPerPack = data.packs > 0 ? (data.tablets / data.packs).toFixed(1) : 0;
+            document.getElementById('kpi-avg-per-pack').textContent = `${avgPerPack} เม็ด/ซอง`;
+
+            document.getElementById('kpi-total-lots').textContent = data.records.toLocaleString();
+            document.getElementById('kpi-qa-rate').textContent = data.qaEnabled ? `${data.qaPassRate}%` : 'N/A (ก่อนปี 68)';
+            document.getElementById('kpi-qa-samples').textContent = data.qaEnabled ? `${data.qaSamples.toLocaleString()} ซอง` : 'เริ่มใช้ปี 2568';
+
+            // Update Headline & Print Subtitle
+            const headline = document.getElementById('summary-headline');
+            const top10Sub = document.getElementById('top10-subtitle');
+            const printFyLabel = document.getElementById('print-fy-label');
+
+            if (fyFilter === 'ALL') {
+                headline.textContent = 'ภาพรวมการแบ่งบรรจุยาสะสม 6 ปีงบประมาณ (พ.ศ. 2565 – 2570)';
+                top10Sub.textContent = 'เรียงลำดับจากมากไปน้อย (สะสมทุกปีงบประมาณ)';
+                if (printFyLabel) printFyLabel.textContent = 'ขอบเขตข้อมูล: ปีงบประมาณ 2565 – 2570';
+            } else {
+                headline.textContent = `สรุปผลการแบ่งบรรจุยา ประจำปีงบประมาณ พ.ศ. ${fyFilter}`;
+                top10Sub.textContent = `เรียงลำดับจากมากไปน้อย (ปีงบประมาณ ${fyFilter})`;
+                if (printFyLabel) printFyLabel.textContent = `ขอบเขตข้อมูล: ปีงบประมาณ ${fyFilter}`;
+            }
+
+            // Update Top 10 Chart
+            if (topDrugsChartInstance) {
+                topDrugsChartInstance.data.labels = data.top10Drugs.map((d, i) => `#${i + 1} ${d.name}`);
+                topDrugsChartInstance.data.datasets[0].data = data.top10Drugs.map(d => d.tablets);
+                topDrugsChartInstance.update();
+            }
+
+            // Update Inspector Chart & Ranking List
+            if (inspectorChartInstance) {
+                inspectorChartInstance.data.labels = data.inspectors.map(i => i.name);
+                inspectorChartInstance.data.datasets[0].data = data.inspectors.map(i => i.count);
+                inspectorChartInstance.update();
+            }
+            renderRankingList('inspector-ranking-list', data.inspectors, 'emerald');
+
+            // Update Packager Chart & Ranking List
+            if (packagerChartInstance) {
+                packagerChartInstance.data.labels = data.packagers.map(p => p.name);
+                packagerChartInstance.data.datasets[0].data = data.packagers.map(p => p.count);
+                packagerChartInstance.update();
+            }
+            renderRankingList('packager-ranking-list', data.packagers, 'cyan');
+
+            // Render Yearly Summary Table
+            renderYearlySummaryTable(fyFilter);
+        }
+
+        function renderRankingList(containerId, items, themeColor) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const total = items.reduce((acc, item) => acc + item.count, 0);
+            const badgeClass = themeColor === 'emerald'
+                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+            const barClass = themeColor === 'emerald' ? 'bg-emerald-400' : 'bg-cyan-400';
+
+            container.innerHTML = items.map((item, index) => {
+                const pct = total > 0 ? ((item.count / total) * 100).toFixed(1) : 0;
+                return `
+                    <div class="flex items-center justify-between gap-3 text-xs py-1.5 px-2.5 rounded-xl bg-slate-900/50 border border-slate-800/80">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="px-2 py-0.5 rounded font-mono font-bold border ${badgeClass} shrink-0">#${index + 1}</span>
+                            <span class="font-medium text-slate-200 truncate">${item.name}</span>
+                        </div>
+                        <div class="flex items-center gap-3 shrink-0">
+                            <div class="w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden hidden sm:block">
+                                <div class="h-full ${barClass} rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                            <span class="font-mono font-bold text-white">${item.count.toLocaleString()} <span class="text-slate-400 font-normal">รายการ (${pct}%)</span></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderYearlySummaryTable(activeFY) {
+            const tbody = document.getElementById('yearly-summary-tbody');
+            if (!tbody) return;
+            const years = ['2565', '2566', '2567', '2568', '2569', '2570'];
+
+            tbody.innerHTML = years.map(y => {
+                const d = fiscalYearStats[y];
+                const isSelected = activeFY === y;
+                const rowHighlight = isSelected ? 'bg-cyan-500/15' : 'hover:bg-slate-800/40';
+                const qaBadge = d.qaEnabled
+                    ? `<span class="px-2 py-0.5 text-[11px] rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">สุ่ม 10% (${d.qaPassRate}%)</span>`
+                    : `<span class="px-2 py-0.5 text-[11px] rounded-full bg-slate-700/40 text-slate-400 border border-slate-600/40">บันทึกมาตรฐาน</span>`;
+
+                return `
+                    <tr class="${rowHighlight} transition-colors">
+                        <td class="py-2.5 px-3 font-mono font-bold text-cyan-300">งบ ${d.fy}</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-slate-200">${d.records.toLocaleString()}</td>
+                        <td class="py-2.5 px-3 text-right font-mono font-semibold text-amber-300">${d.tablets.toLocaleString()}</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-slate-200">${d.packs.toLocaleString()}</td>
+                        <td class="py-2.5 px-3 text-slate-200">${d.topDrug} <span class="font-mono text-xs text-slate-400">(${d.topDrugTablets.toLocaleString()})</span></td>
+                        <td class="py-2.5 px-3 text-center">${qaBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function initCharts() {
+            const years = ['2565', '2566', '2567', '2568', '2569', '2570'];
+            const tabletsSeries = years.map(y => fiscalYearStats[y].tablets);
+            const recordsSeries = years.map(y => fiscalYearStats[y].records);
+
+            // 1. Multi-year Combo Chart
+            const ctxTrend = document.getElementById('trendChart').getContext('2d');
+            trendChartInstance = new Chart(ctxTrend, {
+                type: 'bar',
+                data: {
+                    labels: years.map(y => `งบ ${y}`),
+                    datasets: [
+                        {
+                            label: 'ปริมาณเม็ดยารวม (เม็ด)',
+                            data: tabletsSeries,
+                            backgroundColor: 'rgba(6, 182, 212, 0.55)',
+                            borderColor: '#22D3EE',
+                            borderWidth: 1.5,
+                            borderRadius: 8,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'จำนวนรอบการผลิต (รายการ)',
+                            data: recordsSeries,
+                            type: 'line',
+                            borderColor: '#F59E0B',
+                            backgroundColor: '#F59E0B',
+                            borderWidth: 2.5,
+                            pointRadius: 4,
+                            tension: 0.3,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#CBD5E1', font: { size: 11 } } }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#94A3B8' }, grid: { color: 'rgba(148, 163, 184, 0.08)' } },
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            ticks: { color: '#22D3EE' },
+                            grid: { color: 'rgba(148, 163, 184, 0.08)' }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'right',
+                            ticks: { color: '#F59E0B' },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+
+            // 2. Top 10 Drugs Horizontal Bar Chart
+            const ctxTop10 = document.getElementById('topDrugsChart').getContext('2d');
+            topDrugsChartInstance = new Chart(ctxTop10, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'ปริมาณเม็ดยา (เม็ด)',
+                        data: [],
+                        backgroundColor: 'rgba(245, 158, 11, 0.65)',
+                        borderColor: '#FBBF24',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(148, 163, 184, 0.08)' } },
+                        y: { ticks: { color: '#F8FAFC', font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+
+            // 3. Inspector Ranking Chart
+            const ctxInsp = document.getElementById('inspectorChart').getContext('2d');
+            inspectorChartInstance = new Chart(ctxInsp, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'จำนวนรายการที่ตรวจ',
+                        data: [],
+                        backgroundColor: 'rgba(16, 185, 129, 0.6)',
+                        borderColor: '#34D399',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(148, 163, 184, 0.08)' } },
+                        y: { ticks: { color: '#E2E8F0', font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+
+            // 4. Packager Ranking Chart
+            const ctxPack = document.getElementById('packagerChart').getContext('2d');
+            packagerChartInstance = new Chart(ctxPack, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'จำนวนรายการที่บรรจุ',
+                        data: [],
+                        backgroundColor: 'rgba(6, 182, 212, 0.6)',
+                        borderColor: '#22D3EE',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(148, 163, 184, 0.08)' } },
+                        y: { ticks: { color: '#E2E8F0', font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+
+            // 5. QA/QC 10% Sampling Doughnut Chart
+            const ctxQa = document.getElementById('qaChart').getContext('2d');
+            qaChartInstance = new Chart(ctxQa, {
+                type: 'doughnut',
+                data: {
+                    labels: ['ผ่านเกณฑ์สุ่มตรวจ 10% (Passed)', 'แก้ไข/บรรจุซ้ำ (Re-packed)'],
+                    datasets: [{
+                        data: [99.84, 0.16],
+                        backgroundColor: ['#10B981', '#F59E0B'],
+                        borderColor: '#081021',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '72%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#CBD5E1', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('records-table-body');
+            if (!tbody) return;
+            const fyFilter = document.getElementById('fiscal-year-filter')?.value || 'ALL';
+            const search = (document.getElementById('table-search')?.value || '').toLowerCase();
+
+            const filtered = prepackRecords.filter(r => {
+                const matchFY = fyFilter === 'ALL' || r.fy === fyFilter;
+                const matchSearch = !search ||
+                    r.drug.toLowerCase().includes(search) ||
+                    r.lot.toLowerCase().includes(search) ||
+                    r.packer.toLowerCase().includes(search) ||
+                    r.checker.toLowerCase().includes(search);
+                return matchFY && matchSearch;
+            });
+
+            const countEl = document.getElementById('table-record-count');
+            if (countEl) countEl.textContent = `แสดง ${filtered.length} รายการบันทึก`;
+
+            tbody.innerHTML = filtered.map(r => {
+                const totalTabs = r.jars * r.perJar;
+                const badgeClass = r.qaResult === 'ผ่าน'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : r.qaResult.includes('แก้ไข')
+                        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                        : 'bg-slate-700/40 text-slate-300 border-slate-600/40';
+                return `
+                    <tr class="border-b border-slate-800/80 hover:bg-slate-800/40 transition-colors">
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-300 whitespace-nowrap">${r.date}<div class="text-[10px] text-cyan-400">งบ ${r.fy}</div></td>
+                        <td class="py-2.5 px-3 font-medium text-white">${r.drug}</td>
+                        <td class="py-2.5 px-3 text-right font-mono text-slate-300">${r.jars} × ${r.perJar.toLocaleString()}<div class="text-[10px] text-amber-300">${totalTabs.toLocaleString()} เม็ด</div></td>
+                        <td class="py-2.5 px-3 text-right font-mono text-cyan-300">${r.packs.toLocaleString()} ซอง<div class="text-[10px] text-slate-400">(${r.perPack} เม็ด/ซอง)</div></td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-200">${r.lot}</td>
+                        <td class="py-2.5 px-3 font-mono text-xs text-slate-300 whitespace-nowrap">EXP: ${r.exp}<div class="text-amber-300">BUD: ${r.bud}</div></td>
+                        <td class="py-2.5 px-3 text-center font-mono text-xs text-slate-200">${r.sample10 !== null ? r.sample10 + ' ซอง' : '-'}</td>
+                        <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 text-[11px] rounded-full border ${badgeClass}">${r.qaResult}</span></td>
+                        <td class="py-2.5 px-3 text-xs text-slate-300"><div>ตรวจ: <span class="text-emerald-300">${r.checker}</span></div><div>บรรจุ: <span class="text-cyan-300">${r.packer}</span></div></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function handleAddRecord(e) {
+            e.preventDefault();
+            const fy = document.getElementById('form-fy').value;
+            const date = document.getElementById('form-date').value.trim();
+            const lot = document.getElementById('form-lot').value.trim();
+            const drug = document.getElementById('form-drug').value.trim();
+            const jars = parseInt(document.getElementById('form-jars').value, 10) || 1;
+            const perJar = parseInt(document.getElementById('form-per-jar').value, 10) || 1000;
+            const perPack = parseInt(document.getElementById('form-per-pack').value, 10) || 30;
+            const exp = document.getElementById('form-exp').value.trim();
+            const bud = document.getElementById('form-bud').value.trim();
+            const checker = document.getElementById('form-checker').value.trim();
+            const packer = document.getElementById('form-packer').value.trim();
+            const qaResult = document.getElementById('form-qa').value;
+
+            const totalTabs = jars * perJar;
+            const packs = Math.floor(totalTabs / perPack);
+            const sample10 = Math.max(1, Math.ceil(packs * 0.1));
+
+            prepackRecords.unshift({
+                fy, date, drug, jars, perJar, perPack, packs, lot, exp, bud, sample10, qaResult, checker, packer
+            });
+
+            // Update FY summary stats dynamically
+            if (fiscalYearStats[fy]) {
+                const stat = fiscalYearStats[fy];
+                stat.records += 1;
+                stat.tablets += totalTabs;
+                stat.packs += packs;
+                stat.qaSamples += sample10;
+
+                const drugItem = stat.top10Drugs.find(d => d.name.toLowerCase() === drug.toLowerCase());
+                if (drugItem) drugItem.tablets += totalTabs;
+                else stat.top10Drugs.push({ name: drug, tablets: totalTabs });
+
+                const inspItem = stat.inspectors.find(i => i.name === checker);
+                if (inspItem) inspItem.count += 1;
+                else stat.inspectors.push({ name: checker, count: 1 });
+
+                const packItem = stat.packagers.find(p => p.name === packer);
+                if (packItem) packItem.count += 1;
+                else stat.packagers.push({ name: packer, count: 1 });
+            }
+
+            const activeFY = document.getElementById('fiscal-year-filter').value;
+            updateDashboard(activeFY);
+            renderTable();
+            closeModal('modal-data-entry');
+            showToast(`บันทึกข้อมูล ${drug} (${totalTabs.toLocaleString()} เม็ด) เรียบร้อยแล้ว`);
+        }
+
+        function handleCSVUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const lines = (e.target?.result || '').split(/\r?\n/).filter(l => l.trim());
+                let importedCount = 0;
+                lines.forEach((line, idx) => {
+                    if (idx < 2) return; // Skip merged header rows
+                    const cols = line.split(',');
+                    if (cols.length >= 7 && cols[1]?.trim()) {
+                        const drug = cols[1].trim();
+                        const jars = parseInt(cols[2], 10) || 1;
+                        const perJar = parseInt(cols[3], 10) || 1000;
+                        const perPack = parseInt(cols[5], 10) || 30;
+                        const packs = parseInt(cols[6], 10) || Math.floor((jars * perJar) / perPack);
+                        const lot = (cols[7] || 'CSV-LOT').trim();
+                        const exp = (cols[9] || '-').trim();
+                        const date = (cols[10] || '-').trim();
+                        const bud = (cols[11] || '-').trim();
+                        const sample10 = Math.max(1, Math.ceil(packs * 0.1));
+                        const qaResult = (cols[13] || 'ผ่าน').trim();
+                        const checker = (cols[14] || 'ภญ.สุภาวดี ศรีสวัสดิ์').trim();
+                        const packer = (cols[15] || 'น.ส.พิมพ์ชนก ใจดี').trim();
+
+                        prepackRecords.unshift({
+                            fy: '2570', date, drug, jars, perJar, perPack, packs, lot, exp, bud, sample10, qaResult, checker, packer
+                        });
+                        importedCount++;
+                    }
+                });
+                updateDashboard(document.getElementById('fiscal-year-filter').value);
+                renderTable();
+                closeModal('modal-data-entry');
+                showToast(`นำเข้าข้อมูลจากไฟล์ CSV สำเร็จ ${importedCount} รายการ`);
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function printOfficialReport() {
+            const now = new Date();
+            const thDate = now.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+            const printDateEl = document.getElementById('print-date-label');
+            if (printDateEl) printDateEl.textContent = `วันที่พิมพ์รายงาน: ${thDate}`;
+            window.print();
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            const msgEl = document.getElementById('toast-message');
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        }
+
+        // Presentation Mode Logic
+        let currentSlide = 0;
+        const presentationSlides = [
+            {
+                badge: "SLIDE 01 | EXECUTIVE OVERVIEW (FY 2565–2570)",
+                title: "ภาพรวมผลการดำเนินงานแบ่งบรรจุยา โรงพยาบาลวังสะพุง",
+                subtitle: "กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค จังหวัดเลย",
+                body: `
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-left">
+                        <div class="glass-hud rounded-2xl p-4">
+                            <div class="text-xs text-slate-400">ปริมาณเม็ดยาสะสม</div>
+                            <div class="text-2xl font-mono font-bold text-amber-400 mt-1">4,412,500</div>
+                            <div class="text-xs text-emerald-400 mt-1">+128% เทียบฐานปี 65-67</div>
+                        </div>
+                        <div class="glass-hud rounded-2xl p-4">
+                            <div class="text-xs text-slate-400">จำนวนซองที่บรรจุได้</div>
+                            <div class="text-2xl font-mono font-bold text-cyan-400 mt-1">184,650</div>
+                            <div class="text-xs text-slate-300 mt-1">เฉลี่ย ~23.9 เม็ด/ซอง</div>
+                        </div>
+                        <div class="glass-hud rounded-2xl p-4">
+                            <div class="text-xs text-slate-400">รอบการผลิต (Lots)</div>
+                            <div class="text-2xl font-mono font-bold text-white mt-1">3,422</div>
+                            <div class="text-xs text-slate-300 mt-1">สูงสุด 858 รอบ (ปี 2569)</div>
+                        </div>
+                        <div class="glass-hud rounded-2xl p-4">
+                            <div class="text-xs text-slate-400">อัตราผ่าน QA 10%</div>
+                            <div class="text-2xl font-mono font-bold text-emerald-400 mt-1">99.84%</div>
+                            <div class="text-xs text-slate-300 mt-1">สุ่มตรวจ 10% ทุกรอบ</div>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                badge: "SLIDE 02 | QUALITY ASSURANCE & BEYOND-USE DATE",
+                title: "มาตรฐานการประกันคุณภาพ (QA/QC 10%) และวันหมดอายุ BUD",
+                subtitle: "ยกระดับความปลอดภัยด้านยา (Medication Safety) ตั้งแต่ปีงบประมาณ 2568",
+                body: `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 text-left">
+                        <div class="glass-hud rounded-2xl p-5">
+                            <h4 class="font-bold text-emerald-400 mb-2">1. สุ่มตรวจ 10% ของซองที่แพค</h4>
+                            <p class="text-sm text-slate-300">ตรวจสอบความครบถ้วนของจำนวนเม็ด ความสมบูรณ์ของรอยซีล และความถูกต้องของฉลากยา</p>
+                        </div>
+                        <div class="glass-hud rounded-2xl p-5">
+                            <h4 class="font-bold text-cyan-400 mb-2">2. Independent Double-Check</h4>
+                            <p class="text-sm text-slate-300">แยกบทบาทผู้บรรจุและเภสัชกรผู้ตรวจอย่างชัดเจน ลดความคลาดเคลื่อนทางยา</p>
+                        </div>
+                        <div class="glass-hud rounded-2xl p-5">
+                            <h4 class="font-bold text-amber-400 mb-2">3. กำหนดวันหมดอายุ BUD</h4>
+                            <p class="text-sm text-slate-300">กำหนด Beyond-Use Date ไม่เกิน 6 เดือนหลังแบ่งบรรจุ หรือไม่เกินวันหมดอายุเดิมของผู้ผลิต</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                badge: "SLIDE 03 | TOP 10 MEDICATIONS & STAFF WORKLOAD",
+                title: "10 อันดับแรกยาแบ่งบรรจุสูงสุด และจำนวนรายการตามผู้ตรวจ/ผู้บรรจุ",
+                subtitle: "ข้อมูลเชิงประจักษ์ (เรียงลำดับมากไปน้อย) สำหรับการบริหารจัดการและประกันคุณภาพ",
+                body: () => {
+                    const top10Html = currentTop10Drugs.slice(0, 10).map((d, idx) =>
+                        `<div class="flex justify-between py-1 border-b border-slate-800/80 text-xs sm:text-sm">
+                            <span class="truncate pr-2"><strong class="text-amber-400 font-mono">#${idx + 1}</strong> ${d.name}</span>
+                            <span class="font-mono font-bold text-white shrink-0">${d.tablets.toLocaleString()}</span>
+                        </div>`
+                    ).join('');
+                    const inspHtml = currentInspectorRanking.map((r, idx) =>
+                        `<div class="flex justify-between py-1 border-b border-slate-800/80 text-xs sm:text-sm">
+                            <span><strong class="text-emerald-400 font-mono">${idx + 1}.</strong> ${r.name}</span>
+                            <span class="font-mono font-bold text-emerald-300">${r.count.toLocaleString()} รายการ</span>
+                        </div>`
+                    ).join('');
+                    const packHtml = currentPackagerRanking.map((r, idx) =>
+                        `<div class="flex justify-between py-1 border-b border-slate-800/80 text-xs sm:text-sm">
+                            <span><strong class="text-cyan-400 font-mono">${idx + 1}.</strong> ${r.name}</span>
+                            <span class="font-mono font-bold text-cyan-300">${r.count.toLocaleString()} รายการ</span>
+                        </div>`
+                    ).join('');
+                    return `
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-5 text-left">
+                            <div class="glass-hud rounded-2xl p-4">
+                                <h4 class="text-sm font-bold text-amber-400 mb-2">10 อันดับแรก ยาแบ่งบรรจุสูงสุด (เม็ด)</h4>
+                                ${top10Html}
+                            </div>
+                            <div class="glass-hud rounded-2xl p-4">
+                                <h4 class="text-sm font-bold text-emerald-400 mb-2">จำนวนรายการ / ผู้ตรวจ (มาก → น้อย)</h4>
+                                ${inspHtml}
+                            </div>
+                            <div class="glass-hud rounded-2xl p-4">
+                                <h4 class="text-sm font-bold text-cyan-400 mb-2">จำนวนรายการ / ผู้บรรจุ (มาก → น้อย)</h4>
+                                ${packHtml}
+                            </div>
+                        </div>
+                    `;
+                }
+            },
+            {
+                badge: "SLIDE 04 | STRATEGIC RECOMMENDATIONS FY 2570",
+                title: "ข้อเสนอแนะเชิงกลยุทธ์เพื่อพัฒนาระบบแบ่งบรรจุยา ปีงบประมาณ 2570",
+                subtitle: "เพิ่มประสิทธิภาพการผลิตและคงมาตรฐานความปลอดภัยสูงสุดแก่ผู้ป่วย",
+                body: `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 text-left">
+                        <div class="glass-hud rounded-2xl p-5">
+                            <h4 class="font-bold text-cyan-300 mb-2">การวางแผนสำรองยา Vit. B co และกลุ่ม NCDs</h4>
+                            <p class="text-sm text-slate-300">วางแผนจัดซื้อและตารางแบ่งบรรจุล่วงหน้าสำหรับยา 10 อันดับแรก เพื่อรองรับคลินิกโรคเรื้อรัง</p>
+                        </div>
+                        <div class="glass-hud rounded-2xl p-5">
+                            <h4 class="font-bold text-emerald-300 mb-2">การพัฒนาฉลากบาร์โค้ดและระบบตรวจสอบย้อนกลับ</h4>
+                            <p class="text-sm text-slate-300">เชื่อมโยงเลข Lot. การผลิตกับซองแบ่งบรรจุทุกซอง เพื่อการเรียกคืนยาอย่างรวดเร็วเมื่อจำเป็น</p>
+                        </div>
+                    </div>
+                `
+            }
+        ];
+
+        function openPresentation() {
+            currentSlide = 0;
+            openModal('modal-presentation');
+            renderSlide();
+        }
+
+        function changeSlide(delta) {
+            currentSlide = (currentSlide + delta + presentationSlides.length) % presentationSlides.length;
+            renderSlide();
+        }
+
+        function renderSlide() {
+            const slide = presentationSlides[currentSlide];
+            const renderedBody = typeof slide.body === 'function' ? slide.body() : slide.body;
+            document.getElementById('slide-indicator').textContent = `สไลด์ ${currentSlide + 1} / ${presentationSlides.length}`;
+            document.getElementById('presentation-slide-content').innerHTML = `
+                <div class="max-w-5xl w-full text-center space-y-3 px-2">
+                    <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 font-mono text-xs font-bold border border-amber-500/40">
+                        ${slide.badge}
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight pt-2">${slide.title}</h2>
+                    <p class="text-sm sm:text-lg text-slate-400">${slide.subtitle}</p>
+                    ${renderedBody}
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            updateDashboard('ALL');
+            renderTable();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
