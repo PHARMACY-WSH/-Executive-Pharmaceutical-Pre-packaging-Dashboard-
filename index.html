@@ -148,7 +148,7 @@
             </div>
             <div class="text-right text-xs text-slate-600">
                 <p>รหัสเอกสาร: PHAR-PREPACK-RPT</p>
-                <p id="print-fy-label">ขอบเขตข้อมูล: ปีงบประมาณ 2565 – 2570</p>
+                <p id="print-fy-label">ขอบเขตข้อมูล: ปีงบประมาณ 2570</p>
                 <p id="print-date-label"></p>
             </div>
         </div>
@@ -188,13 +188,13 @@
                 <!-- Fiscal Year Selector -->
                 <div class="relative">
                     <select id="fiscal-year-filter" onchange="handleFiscalYearChange(this.value)" class="appearance-none bg-slate-900/90 border border-cyan-500/30 hover:border-cyan-400 text-slate-100 text-xs sm:text-sm font-medium rounded-xl pl-3.5 pr-9 py-2 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 cursor-pointer">
-                        <option value="ALL">ทุกปีงบประมาณ (2565–2570)</option>
-                        <option value="2570">ปีงบประมาณ 2570 (ปัจจุบัน)</option>
+                        <option value="2570" selected>ปีงบประมาณ 2570 (ปีล่าสุด)</option>
                         <option value="2569">ปีงบประมาณ 2569</option>
                         <option value="2568">ปีงบประมาณ 2568</option>
                         <option value="2567">ปีงบประมาณ 2567</option>
                         <option value="2566">ปีงบประมาณ 2566</option>
                         <option value="2565">ปีงบประมาณ 2565</option>
+                        <option value="ALL">รวมทุกปีงบประมาณ (2565–2570)</option>
                     </select>
                     <i data-lucide="chevron-down" class="w-4 h-4 text-cyan-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
@@ -232,10 +232,10 @@
                         <span>EXECUTIVE ANALYTICAL BRIEFING • กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค</span>
                     </div>
                     <h2 id="summary-headline" class="text-lg sm:text-xl font-bold text-white">
-                        ภาพรวมการแบ่งบรรจุยาสะสม 6 ปีงบประมาณ (พ.ศ. 2565 – 2570)
+                        สรุปผลการแบ่งบรรจุยา ประจำปีงบประมาณ พ.ศ. 2570
                     </h2>
                     <p id="summary-narrative" class="text-sm text-slate-300 leading-relaxed">
-                        ผลการดำเนินงานแบ่งบรรจุยาของโรงพยาบาลวังสะพุงมีแนวโน้มขยายตัวต่อเนื่องตามภาระงานบริการผู้ป่วยนอก โดยรายการยาที่มีปริมาณการแบ่งบรรจุสูงสุดอันดับ 1 ในทุกปีงบประมาณคือ <strong id="narrative-top-drug" class="text-amber-300">Vit. B co</strong> พร้อมยกระดับมาตรฐานประกันคุณภาพด้วยการสุ่มตรวจ 10% ของซองที่บรรจุและการกำหนดวันหมดอายุหลังแบ่งบรรจุ (BUD)
+                        ผลการดำเนินงานแบ่งบรรจุยาของโรงพยาบาลวังสะพุงมีแนวโน้มขยายตัวต่อเนื่องตามภาระงานบริการผู้ป่วยนอก โดยรายการยาที่มีปริมาณการแบ่งบรรจุสูงสุดอันดับ 1 ในปีงบประมาณที่เลือกคือ <strong id="narrative-top-drug" class="text-amber-300">Vit. B co</strong> พร้อมยกระดับมาตรฐานประกันคุณภาพด้วยการสุ่มตรวจ 10% ของซองที่บรรจุและการกำหนดวันหมดอายุหลังแบ่งบรรจุ (BUD)
                     </p>
                 </div>
                 <div class="shrink-0 flex items-center gap-3 bg-slate-900/70 border border-slate-700/70 rounded-xl px-4 py-3">
@@ -358,7 +358,7 @@
                             <i data-lucide="award" class="w-4 h-4 text-amber-400"></i>
                             <span>10 อันดับแรก ยาที่แบ่งบรรจุมากที่สุด (เม็ด)</span>
                         </h3>
-                        <p id="top10-subtitle" class="text-xs text-slate-400">เรียงลำดับจากมากไปน้อย (ทุกปีงบประมาณ)</p>
+                        <p id="top10-subtitle" class="text-xs text-slate-400">เรียงลำดับจากมากไปน้อย (ปีงบประมาณ 2570)</p>
                     </div>
                     <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] font-mono text-amber-300">
                         TOP 10
@@ -1123,7 +1123,7 @@
                         trendChartInstance.update();
                     }
 
-                    const activeFY = document.getElementById('fiscal-year-filter')?.value || 'ALL';
+                    const activeFY = document.getElementById('fiscal-year-filter')?.value || '2570';
                     updateDashboard(activeFY);
                     renderTable();
 
@@ -1225,7 +1225,7 @@
             renderTable();
         }
 
-        function updateDashboard(fyFilter = 'ALL') {
+        function updateDashboard(fyFilter = '2570') {
             const data = getAggregatedData(fyFilter);
             currentTop10Drugs = data.top10Drugs;
             currentInspectorRanking = data.inspectors;
@@ -1268,32 +1268,18 @@
                 top10Sub.textContent = 'เรียงลำดับจากมากไปน้อย (สะสมทุกปีงบประมาณ)';
                 if (printFyLabel) printFyLabel.textContent = 'ขอบเขตข้อมูล: ปีงบประมาณ 2565 – 2570';
             } else {
-                headline.textContent = `สรุปผลการแบ่งบรรจุยา ประจำปีงบประมาณ พ.ศ. ${fyFilter}`;
-                top10Sub.textContent = `เรียงลำดับจากมากไปน้อย (ปีงบประมาณ ${fyFilter})`;
-                if (printFyLabel) printFyLabel.textContent = `ขอบเขตข้อมูล: ปีงบประมาณ ${fyFilter}`;
+                const latestSuffix = fyFilter === '2570' ? ' (ปีล่าสุด)' : '';
+                headline.textContent = `สรุปผลการแบ่งบรรจุยา ประจำปีงบประมาณ พ.ศ. ${fyFilter}${latestSuffix}`;
+                top10Sub.textContent = `เรียงลำดับจากมากไปน้อย (ปีงบประมาณ ${fyFilter}${latestSuffix})`;
+                if (printFyLabel) printFyLabel.textContent = `ขอบเขตข้อมูล: ปีงบประมาณ ${fyFilter}${latestSuffix}`;
             }
 
-            if (topDrugsChartInstance) {
-                topDrugsChartInstance.data.labels = data.top10Drugs.map((d, i) => `#${i + 1} ${d.name}`);
-                topDrugsChartInstance.data.datasets[0].data = data.top10Drugs.map(d => d.tablets);
-                topDrugsChartInstance.update();
+            if (qaChartInstance) {
+                const passVal = data.qaEnabled && data.qaPassRate !== null ? Number(data.qaPassRate) : 100;
+                const failVal = Number((100 - passVal).toFixed(2));
+                qaChartInstance.data.datasets[0].data = [passVal, failVal];
+                qaChartInstance.update();
             }
-
-            if (inspectorChartInstance) {
-                const topInsp = data.inspectors.slice(0, 8);
-                inspectorChartInstance.data.labels = topInsp.map(i => i.name);
-                inspectorChartInstance.data.datasets[0].data = topInsp.map(i => i.count);
-                inspectorChartInstance.update();
-            }
-            renderRankingList('inspector-ranking-list', data.inspectors, 'emerald');
-
-            if (packagerChartInstance) {
-                const topPack = data.packagers.slice(0, 8);
-                packagerChartInstance.data.labels = topPack.map(p => p.name);
-                packagerChartInstance.data.datasets[0].data = topPack.map(p => p.count);
-                packagerChartInstance.update();
-            }
-            renderRankingList('packager-ranking-list', data.packagers, 'cyan');
 
             renderYearlySummaryTable(fyFilter);
         }
@@ -1501,7 +1487,7 @@
         function renderTable() {
             const tbody = document.getElementById('records-table-body');
             if (!tbody) return;
-            const fyFilter = document.getElementById('fiscal-year-filter')?.value || 'ALL';
+            const fyFilter = document.getElementById('fiscal-year-filter')?.value || '2570';
             const search = (document.getElementById('table-search')?.value || '').toLowerCase();
 
             const filtered = prepackRecords.filter(r => {
@@ -1670,15 +1656,22 @@
         let currentSlide = 0;
         const presentationSlides = [
             {
-                badge: "SLIDE 01 | EXECUTIVE OVERVIEW (FY 2565–2570)",
+                badge: "SLIDE 01 | EXECUTIVE OVERVIEW",
                 title: "ภาพรวมผลการดำเนินงานแบ่งบรรจุยา โรงพยาบาลวังสะพุง",
-                subtitle: "กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค จังหวัดเลย",
+                subtitle: () => {
+                    const activeFY = document.getElementById('fiscal-year-filter')?.value || '2570';
+                    const fyText = activeFY === 'ALL' ? 'รวมทุกปีงบประมาณ (พ.ศ. 2565 – 2570)' : `ประจำปีงบประมาณ พ.ศ. ${activeFY}`;
+                    return `กลุ่มงานเภสัชกรรมและคุ้มครองผู้บริโภค จังหวัดเลย • ${fyText}`;
+                },
                 body: () => {
-                    const agg = getAggregatedData('ALL');
+                    const activeFY = document.getElementById('fiscal-year-filter')?.value || '2570';
+                    const agg = getAggregatedData(activeFY);
+                    const qaText = agg.qaEnabled ? `${agg.qaPassRate}%` : 'บันทึกมาตรฐาน';
+                    const qaSubText = agg.qaEnabled ? `สุ่มตรวจ ${agg.qaSamples.toLocaleString()} ซอง` : 'เริ่มสุ่ม 10% ปี 2568';
                     return `
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 text-left">
                             <div class="glass-hud rounded-2xl p-4">
-                                <div class="text-xs text-slate-400">ปริมาณเม็ดยาสะสม</div>
+                                <div class="text-xs text-slate-400">ปริมาณเม็ดยารวม</div>
                                 <div class="text-2xl font-mono font-bold text-amber-400 mt-1">${agg.tablets.toLocaleString()}</div>
                                 <div class="text-xs text-emerald-400 mt-1">อันดับ 1: ${agg.topDrug}</div>
                             </div>
@@ -1690,12 +1683,12 @@
                             <div class="glass-hud rounded-2xl p-4">
                                 <div class="text-xs text-slate-400">รอบการผลิต (Lots)</div>
                                 <div class="text-2xl font-mono font-bold text-white mt-1">${agg.records.toLocaleString()}</div>
-                                <div class="text-xs text-slate-300 mt-1">รายการบันทึกทั้งหมด</div>
+                                <div class="text-xs text-slate-300 mt-1">รายการบันทึกในระบบ</div>
                             </div>
                             <div class="glass-hud rounded-2xl p-4">
                                 <div class="text-xs text-slate-400">อัตราผ่าน QA 10%</div>
-                                <div class="text-2xl font-mono font-bold text-emerald-400 mt-1">${agg.qaPassRate}%</div>
-                                <div class="text-xs text-slate-300 mt-1">สุ่มตรวจ ${agg.qaSamples.toLocaleString()} ซอง</div>
+                                <div class="text-2xl font-mono font-bold text-emerald-400 mt-1">${qaText}</div>
+                                <div class="text-xs text-slate-300 mt-1">${qaSubText}</div>
                             </div>
                         </div>
                     `;
@@ -1725,7 +1718,11 @@
             {
                 badge: "SLIDE 03 | TOP 10 MEDICATIONS & STAFF WORKLOAD",
                 title: "10 อันดับแรกยาแบ่งบรรจุสูงสุด และจำนวนรายการตามผู้ตรวจ/ผู้บรรจุ",
-                subtitle: "ข้อมูลจริงจาก Google Sheets (เรียงลำดับมากไปน้อย)",
+                subtitle: () => {
+                    const activeFY = document.getElementById('fiscal-year-filter')?.value || '2570';
+                    const fyText = activeFY === 'ALL' ? 'รวมทุกปีงบประมาณ' : `ปีงบประมาณ ${activeFY}`;
+                    return `ข้อมูลจริงจาก Google Sheets (${fyText} • เรียงลำดับมากไปน้อย)`;
+                },
                 body: () => {
                     const top10Html = currentTop10Drugs.slice(0, 10).map((d, idx) =>
                         `<div class="flex justify-between py-1 border-b border-slate-800/80 text-xs sm:text-sm">
@@ -1795,6 +1792,7 @@
 
         function renderSlide() {
             const slide = presentationSlides[currentSlide];
+            const renderedSubtitle = typeof slide.subtitle === 'function' ? slide.subtitle() : slide.subtitle;
             const renderedBody = typeof slide.body === 'function' ? slide.body() : slide.body;
             document.getElementById('slide-indicator').textContent = `สไลด์ ${currentSlide + 1} / ${presentationSlides.length}`;
             document.getElementById('presentation-slide-content').innerHTML = `
@@ -1803,7 +1801,7 @@
                         ${slide.badge}
                     </span>
                     <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight pt-2">${slide.title}</h2>
-                    <p class="text-sm sm:text-lg text-slate-400">${slide.subtitle}</p>
+                    <p class="text-sm sm:text-lg text-slate-400">${renderedSubtitle}</p>
                     ${renderedBody}
                 </div>
             `;
@@ -1812,7 +1810,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             initCharts();
-            updateDashboard('ALL');
+            updateDashboard('2570');
             renderTable();
             lucide.createIcons();
             // Auto-sync live data from Google Sheets via JSONP
