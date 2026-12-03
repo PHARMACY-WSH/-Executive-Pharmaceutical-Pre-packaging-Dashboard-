@@ -371,7 +371,7 @@
         </section>
 
         <!-- Personnel Workload Section: Inspector & Packager Rankings -->
-        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <!-- Inspector Ranking -->
             <div class="glass-hud rounded-2xl p-5 flex flex-col">
                 <div class="flex items-center justify-between gap-2 mb-4">
@@ -382,7 +382,7 @@
                         </h3>
                         <p class="text-xs text-slate-400">การตรวจสอบความถูกต้องและประกันคุณภาพก่อนจ่าย</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300">
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300 shrink-0">
                         CHECKER QA
                     </span>
                 </div>
@@ -392,7 +392,7 @@
                 <div id="inspector-ranking-list" class="space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
             </div>
 
-            <!-- Packager Ranking -->
+            <!-- Packager Ranking (By Items/Batches) -->
             <div class="glass-hud rounded-2xl p-5 flex flex-col">
                 <div class="flex items-center justify-between gap-2 mb-4">
                     <div>
@@ -402,7 +402,7 @@
                         </h3>
                         <p class="text-xs text-slate-400">ภาระงานการแบ่งบรรจุยาของบุคลากรกลุ่มงานเภสัชกรรมฯ</p>
                     </div>
-                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-[11px] font-mono text-cyan-300">
+                    <span class="px-2.5 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-[11px] font-mono text-cyan-300 shrink-0">
                         PACKAGER
                     </span>
                 </div>
@@ -410,6 +410,26 @@
                     <canvas id="packagerChart"></canvas>
                 </div>
                 <div id="packager-ranking-list" class="space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
+            </div>
+
+            <!-- Packager Tablets Ranking (By Total Tablets) -->
+            <div class="glass-hud rounded-2xl p-5 flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white flex items-center gap-2">
+                            <i data-lucide="pill" class="w-4 h-4 text-amber-400"></i>
+                            <span>จำนวนเม็ด / ผู้บรรจุ (เรียงลำดับมากไปน้อย)</span>
+                        </h3>
+                        <p class="text-xs text-slate-400">ปริมาณเม็ดยารวมที่แบ่งบรรจุแยกตามบุคลากร</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/20 text-[11px] font-mono text-amber-300 shrink-0">
+                        TABLETS / STAFF
+                    </span>
+                </div>
+                <div class="relative h-[200px] mb-4">
+                    <canvas id="packagerTabletsChart"></canvas>
+                </div>
+                <div id="packager-tablets-ranking-list" class="space-y-2 max-h-[240px] overflow-y-auto pr-1"></div>
             </div>
         </section>
 
@@ -662,12 +682,12 @@
 
         // Empty initial state until live sync completes (No mock/unlisted drugs)
         const fiscalYearStats = {
-            '2565': { fy: '2565', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
-            '2566': { fy: '2566', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
-            '2567': { fy: '2567', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
-            '2568': { fy: '2568', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
-            '2569': { fy: '2569', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] },
-            '2570': { fy: '2570', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [] }
+            '2565': { fy: '2565', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [], packagerTablets: [] },
+            '2566': { fy: '2566', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [], packagerTablets: [] },
+            '2567': { fy: '2567', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: false, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [], packagerTablets: [] },
+            '2568': { fy: '2568', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [], packagerTablets: [] },
+            '2569': { fy: '2569', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [], packagerTablets: [] },
+            '2570': { fy: '2570', records: 0, tablets: 0, packs: 0, topDrug: '-', topDrugTablets: 0, qaEnabled: true, qaSamples: 0, qaPassRate: null, top10Drugs: [], inspectors: [], packagers: [], packagerTablets: [] }
         };
 
         let prepackRecords = [];
@@ -675,10 +695,12 @@
         let topDrugsChartInstance = null;
         let inspectorChartInstance = null;
         let packagerChartInstance = null;
+        let packagerTabletsChartInstance = null;
         let qaChartInstance = null;
         let currentTop10Drugs = [];
         let currentInspectorRanking = [];
         let currentPackagerRanking = [];
+        let currentPackagerTabletsRanking = [];
 
         function parseNumeric(val) {
             if (typeof val === 'number') return isNaN(val) ? 0 : val;
@@ -904,6 +926,7 @@
                     const drugMap = {};
                     const inspectorMap = {};
                     const packagerMap = {};
+                    const packagerTabletsMap = {};
 
                     for (let r = headerIdx + 1; r < rows.length; r++) {
                         const row = rows[r];
@@ -939,6 +962,7 @@
                         const packerName = (row[idxPacker] || '').trim();
                         if (packerName && packerName !== '-' && packerName !== 'ผู้บรรจุ') {
                             packagerMap[packerName] = (packagerMap[packerName] || 0) + 1;
+                            packagerTabletsMap[packerName] = (packagerTabletsMap[packerName] || 0) + rowTablets;
                         }
 
                         const sample10 = hasQA ? parseNumeric(row[idxSample10]) : null;
@@ -997,6 +1021,10 @@
                             .map(([name, count]) => ({ name, count }))
                             .sort((a, b) => b.count - a.count);
 
+                        const sortedPackagerTablets = Object.entries(packagerTabletsMap)
+                            .map(([name, count]) => ({ name, count }))
+                            .sort((a, b) => b.count - a.count);
+
                         const passRate = (hasQA && qaEvaluatedCount > 0)
                             ? Number(((qaPassCount / qaEvaluatedCount) * 100).toFixed(2))
                             : (hasQA ? 100 : null);
@@ -1013,7 +1041,8 @@
                             qaPassRate: passRate,
                             top10Drugs: sortedDrugs.slice(0, 10),
                             inspectors: sortedInspectors.length > 0 ? sortedInspectors : [{ name: 'ไม่ระบุชื่อผู้ตรวจในชีต', count: recordCount }],
-                            packagers: sortedPackagers.length > 0 ? sortedPackagers : [{ name: `ไม่ระบุชื่อผู้บรรจุ (งบ ${fy})`, count: recordCount }]
+                            packagers: sortedPackagers.length > 0 ? sortedPackagers : [{ name: `ไม่ระบุชื่อผู้บรรจุ (งบ ${fy})`, count: recordCount }],
+                            packagerTablets: sortedPackagerTablets.length > 0 ? sortedPackagerTablets : [{ name: `ไม่ระบุชื่อผู้บรรจุ (งบ ${fy})`, count: totalTablets }]
                         };
                     }
                 });
@@ -1069,7 +1098,8 @@
                     ...d,
                     top10Drugs: [...d.top10Drugs].sort((a, b) => b.tablets - a.tablets).slice(0, 10),
                     inspectors: [...d.inspectors].sort((a, b) => b.count - a.count),
-                    packagers: [...d.packagers].sort((a, b) => b.count - a.count)
+                    packagers: [...d.packagers].sort((a, b) => b.count - a.count),
+                    packagerTablets: [...(d.packagerTablets || [])].sort((a, b) => b.count - a.count)
                 };
             }
 
@@ -1077,6 +1107,7 @@
             const drugMap = {};
             const inspectorMap = {};
             const packagerMap = {};
+            const packagerTabletsMap = {};
 
             years.forEach(y => {
                 const d = fiscalYearStats[y];
@@ -1094,6 +1125,9 @@
                 d.packagers.forEach(item => {
                     packagerMap[item.name] = (packagerMap[item.name] || 0) + item.count;
                 });
+                (d.packagerTablets || []).forEach(item => {
+                    packagerTabletsMap[item.name] = (packagerTabletsMap[item.name] || 0) + item.count;
+                });
             });
 
             const sortedTop10 = Object.entries(drugMap)
@@ -1109,6 +1143,10 @@
                 .map(([name, count]) => ({ name, count }))
                 .sort((a, b) => b.count - a.count);
 
+            const sortedPackagerTablets = Object.entries(packagerTabletsMap)
+                .map(([name, count]) => ({ name, count }))
+                .sort((a, b) => b.count - a.count);
+
             return {
                 fy: 'ALL',
                 records: totalRecords,
@@ -1121,7 +1159,8 @@
                 qaPassRate: 99.84,
                 top10Drugs: sortedTop10,
                 inspectors: sortedInspectors,
-                packagers: sortedPackagers
+                packagers: sortedPackagers,
+                packagerTablets: sortedPackagerTablets
             };
         }
 
@@ -1135,6 +1174,7 @@
             currentTop10Drugs = data.top10Drugs;
             currentInspectorRanking = data.inspectors;
             currentPackagerRanking = data.packagers;
+            currentPackagerTabletsRanking = data.packagerTablets;
 
             document.getElementById('kpi-total-tablets').textContent = data.tablets.toLocaleString();
             document.getElementById('kpi-top-drug').textContent = data.topDrug;
@@ -1206,19 +1246,33 @@
                 packagerChartInstance.update();
             }
 
-            renderRankingList('inspector-ranking-list', data.inspectors, 'emerald');
-            renderRankingList('packager-ranking-list', data.packagers, 'cyan');
+            if (packagerTabletsChartInstance) {
+                const topPackagerTabs = data.packagerTablets.slice(0, 8);
+                packagerTabletsChartInstance.data.labels = topPackagerTabs.map(p => p.name);
+                packagerTabletsChartInstance.data.datasets[0].data = topPackagerTabs.map(p => p.count);
+                packagerTabletsChartInstance.update();
+            }
+
+            renderRankingList('inspector-ranking-list', data.inspectors, 'emerald', 'รายการ');
+            renderRankingList('packager-ranking-list', data.packagers, 'cyan', 'รายการ');
+            renderRankingList('packager-tablets-ranking-list', data.packagerTablets, 'amber', 'เม็ด');
             renderYearlySummaryTable(fyFilter);
         }
 
-        function renderRankingList(containerId, items, themeColor) {
+        function renderRankingList(containerId, items, themeColor, unitLabel = 'รายการ') {
             const container = document.getElementById(containerId);
             if (!container) return;
             const total = items.reduce((acc, item) => acc + item.count, 0);
             const badgeClass = themeColor === 'emerald'
                 ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
-            const barClass = themeColor === 'emerald' ? 'bg-emerald-400' : 'bg-cyan-400';
+                : themeColor === 'amber'
+                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                    : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30';
+            const barClass = themeColor === 'emerald'
+                ? 'bg-emerald-400'
+                : themeColor === 'amber'
+                    ? 'bg-amber-400'
+                    : 'bg-cyan-400';
 
             container.innerHTML = items.map((item, index) => {
                 const pct = total > 0 ? ((item.count / total) * 100).toFixed(1) : 0;
@@ -1229,10 +1283,10 @@
                             <span class="font-medium text-slate-200 truncate">${item.name}</span>
                         </div>
                         <div class="flex items-center gap-3 shrink-0">
-                            <div class="w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden hidden sm:block">
+                            <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden hidden sm:block">
                                 <div class="h-full ${barClass} rounded-full" style="width: ${pct}%"></div>
                             </div>
-                            <span class="font-mono font-bold text-white">${item.count.toLocaleString()} <span class="text-slate-400 font-normal">รายการ (${pct}%)</span></span>
+                            <span class="font-mono font-bold text-white">${item.count.toLocaleString()} <span class="text-slate-400 font-normal">${unitLabel} (${pct}%)</span></span>
                         </div>
                     </div>
                 `;
@@ -1388,6 +1442,32 @@
                 }
             });
 
+            const ctxPackTabs = document.getElementById('packagerTabletsChart').getContext('2d');
+            packagerTabletsChartInstance = new Chart(ctxPackTabs, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'จำนวนเม็ดยาที่บรรจุ (เม็ด)',
+                        data: [],
+                        backgroundColor: 'rgba(245, 158, 11, 0.6)',
+                        borderColor: '#FBBF24',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(148, 163, 184, 0.08)' } },
+                        y: { ticks: { color: '#E2E8F0', font: { size: 11 } }, grid: { display: false } }
+                    }
+                }
+            });
+
             const ctxQa = document.getElementById('qaChart').getContext('2d');
             qaChartInstance = new Chart(ctxQa, {
                 type: 'doughnut',
@@ -1505,6 +1585,11 @@
                 const packItem = stat.packagers.find(p => p.name === packer);
                 if (packItem) packItem.count += 1;
                 else stat.packagers.push({ name: packer, count: 1 });
+
+                if (!stat.packagerTablets) stat.packagerTablets = [];
+                const packTabItem = stat.packagerTablets.find(p => p.name === packer);
+                if (packTabItem) packTabItem.count += totalTabs;
+                else stat.packagerTablets.push({ name: packer, count: totalTabs });
             }
 
             updateDashboard(document.getElementById('fiscal-year-filter').value);
